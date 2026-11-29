@@ -90,10 +90,12 @@ The dashboard and hosted onboarding links collect a financial and business profi
 | Field | Values |
 | --- | --- |
 | `nationality` | ISO 3166-1 alpha-2 country code |
-| `employer` | Text, up to 255 characters |
-| `monthly_income_amount`, `net_worth_amount` | Integer, USD cents |
+| `occupation` | Text, up to 255 characters. The dashboard offers `Employee`, `Public servant`, `Business owner or self-employed`, `Student`, `Retired` and `Unemployed` |
+| `monthly_income_amount` | Integer, USD cents |
+| `employer`, `net_worth_amount` | Optional. Text up to 255 characters, and integer USD cents. The dashboard no longer asks for them |
 | `expected_monthly_volume` | `under_1k`, `1k_5k`, `5k_10k`, `10k_50k`, `50k_100k`, `over_100k` |
 | `transaction_frequency` (per month) | `under_1`, `1_5`, `6_20`, `21_50`, `over_50` |
+| `source_of_wealth` | `salary_or_wages`, `business_dividends_or_profits`, `investments`, `asset_sales`, `gambling`, `inheritance`, `affiliate_or_royalty_income`, `savings`, and the Brazil-only `income_tax_return`, `pro_labore`, `decore`, `employment_or_service_contract` and `deed`. Brazilian nationals cannot send `client_investor_contributions` or `charitable_contributions`, and only Brazilian nationals can send the Brazil-only values |
 
 **Business**
 
@@ -108,10 +110,11 @@ The dashboard and hosted onboarding links collect a financial and business profi
 | `account_purposes` | `receive_customer_payments`, `send_vendor_payouts`, `convert_currencies`, `pay_suppliers`, `run_payroll`, `create_virtual_accounts`, `manage_expenses`, `issue_invoices`, `treasury_management`, `other` (describe it in `account_purpose_other`) |
 | `client_profiles` | `b2c`, `smb`, `enterprise`, `financial_institutions`, `marketplaces`, `freelancers`, `non_profits`, `government` |
 | `main_suppliers` | Text, up to 1000 characters |
-| `monthly_payment_volume` | `under_10k`, `10k_50k`, `50k_250k`, `over_250k` |
+| `monthly_payment_volume` | `under_10k`, `10k_50k`, `50k_250k`, `250k_500k`, `500k_1m`, `1m_5m`, `over_5m` (`over_250k` is deprecated) |
 | `payments_per_month` | `1_10`, `11_50`, `51_250`, `over_250` |
 | `prohibited_countries_confirmed` | Boolean |
 | `cnpj_registration_doc_file` | File URL (PDF), Brazilian businesses |
+| `source_of_wealth` | `business_dividends_or_profits`, `investments`, `asset_sales`, `client_investor_contributions`, `charitable_contributions`, `affiliate_or_royalty_income`, `savings`. A business incorporated in Brazil cannot send `salary_or_wages`, `inheritance`, `gambling` or the Brazil-only individual values |
 
 **Both**
 
@@ -121,16 +124,16 @@ The dashboard and hosted onboarding links collect a financial and business profi
 | `source_of_funds_description` | Text, 30 to 1000 characters |
 | `source_of_wealth_doc_file` | File URL (.jpg, .jpeg, .png or .pdf) |
 
+A `source_of_wealth` that does not fit the customer returns `400 validation_failed` with the reason in `errors`. On update, the check runs only when `source_of_wealth` changes, so customers created before these rules keep their stored value.
+
 Owners accept three more roles for Brazilian businesses (`partner`, `legal_representative`, `attorney_in_fact`) and an optional `power_of_attorney_doc_file`. Individuals and owners can also send `RESIDENCE_PERMIT` as `id_doc_type`. Upload files first with the [Upload](upload.md) endpoint.
 
 ```json
 {
   "type": "individual",
   "nationality": "BR",
-  "occupation": "Software engineer",
-  "employer": "Acme Ltda",
+  "occupation": "Employee",
   "monthly_income_amount": 500000,
-  "net_worth_amount": 10000000,
   "account_purpose": "personal_or_living_expenses",
   "expected_monthly_volume": "1k_5k",
   "transaction_frequency": "1_5",

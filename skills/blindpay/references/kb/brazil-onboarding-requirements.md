@@ -95,12 +95,12 @@ The BlindPay dashboard and the hosted [onboarding links](https://blindpay.com/do
 | Requirement | API fields |
 | --- | --- |
 | Nationality | `nationality` |
-| Occupation and employer | `occupation`, `employer` |
-| Monthly income and net worth (USD cents) | `monthly_income_amount`, `net_worth_amount` |
+| Occupation | `occupation` (`employer` is optional) |
+| Monthly income | `monthly_income_amount` (USD cents) |
 | Purpose of the relationship | `account_purpose` (individuals), `account_purposes` and `account_purpose_other` (businesses) |
 | Expected activity | `expected_monthly_volume` and `transaction_frequency` (individuals), `monthly_payment_volume` and `payments_per_month` (businesses), `expected_transaction_countries` |
 | Source of funds | `source_of_funds_doc_type`, `source_of_funds_description`, `source_of_funds_doc_file` (bank statements) |
-| Source of wealth | `source_of_wealth`, `source_of_wealth_doc_file` |
+| Source of wealth | `source_of_wealth` (individuals and businesses accept different values), `source_of_wealth_doc_file` |
 | Corporate documents | `incorporation_doc_file`, `cnpj_registration_doc_file` |
 | Ownership structure | `proof_of_ownership_doc_file` |
 | Partners and representatives | `owners[].role` (`partner`, `legal_representative`, `attorney_in_fact`), `owners[].power_of_attorney_doc_file` |
