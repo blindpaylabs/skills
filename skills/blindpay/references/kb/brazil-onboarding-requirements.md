@@ -1,12 +1,12 @@
 # Brazil onboarding requirements
 
-Restricted activities and KYC and KYB requirements for customers with a Brazilian CPF or CNPJ under Central Bank of Brazil Resolutions No. 520/2025 and No. 521/2025.
+Restricted activities and KYC and KYB requirements for Brazilian nationals (CPF) and businesses incorporated in Brazil (CNPJ) under Central Bank of Brazil Resolutions No. 520/2025 and No. 521/2025.
 
 Source: https://blindpay.com/docs/kb/brazil-onboarding-requirements
 
 ## Summary
 
-BlindPay is restructuring its operations to remain compliant with Brazilian laws and regulations. All customers with a Brazilian CPF or CNPJ must meet the onboarding requirements set by Central Bank of Brazil (BCB) Resolution No. 520/2025.
+BlindPay is restructuring its operations to remain compliant with Brazilian laws and regulations. All individuals with Brazilian nationality and all businesses incorporated in Brazil must meet the onboarding requirements set by Central Bank of Brazil (BCB) Resolution No. 520/2025.
 
 ## Regulatory context
 
@@ -17,11 +17,16 @@ On November 10, 2025, the Central Bank of Brazil (Banco Central do Brasil) issue
 
 ## Who this applies to
 
-These requirements apply only to customers with a Brazilian CPF or CNPJ. Customers from other countries are not affected.
+These requirements apply only to:
+
+- **Individuals with Brazilian nationality**, identified by their CPF.
+- **Businesses incorporated in Brazil**, identified by their CNPJ.
+
+Customers from other countries are not affected.
 
 ## What changed
 
-Moving forward, two changes apply to customers with a Brazilian CPF or CNPJ:
+Moving forward, two changes apply to these customers:
 
 - [Restricted activities](#restricted-activities) that BlindPay cannot support under Central Bank of Brazil regulation
 - Updated documentation requirements for [KYC](#know-your-customer-kyc) and [KYB](#know-your-business-kyb)
@@ -106,7 +111,7 @@ The BlindPay dashboard and the hosted [onboarding links](https://blindpay.com/do
 | Partners and representatives | `owners[].role` (`partner`, `legal_representative`, `attorney_in_fact`), `owners[].power_of_attorney_doc_file` |
 | Business profile | `business_description`, `business_activities`, `client_profiles`, `main_suppliers`, `country_of_incorporation` |
 
-These fields are optional on the API today and will become required for customers with a Brazilian CPF or CNPJ. See [Customers](../essentials/customers.md#onboarding-profile-fields) for the accepted values. Until a customer carries this data, additional documents may be requested through an RFI ([Request for Information](information-requests.md)), sent via API or email.
+These fields are optional on the API today and will become required for Brazilian nationals and businesses incorporated in Brazil. See [Customers](../essentials/customers.md#onboarding-profile-fields) for the accepted values and for the fields a Brazilian individual sends. Until a customer carries this data, additional documents may be requested through an RFI ([Request for Information](information-requests.md)), sent via API or email.
 
 Questions about a specific rejection? Reach our team at [compliance@blindpay.com](mailto:compliance@blindpay.com).
 

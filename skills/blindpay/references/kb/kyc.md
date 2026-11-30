@@ -26,6 +26,8 @@ Existing customers can also carry `kyc_type: light`, a legacy tier BlindPay no l
 
 Fields marked optional below are not required to create the customer, but missing them can slow down manual review.
 
+Individuals with Brazilian nationality (`nationality: "BR"`) and businesses incorporated in Brazil have more to send. See [Brazil onboarding requirements](brazil-onboarding-requirements.md).
+
 ### KYC Standard (individual)
 
 | Field | Required |

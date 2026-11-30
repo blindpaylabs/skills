@@ -72,18 +72,17 @@ When `country` is `US`, `state_province_region` must be exactly two capital lett
 
 ### Brazil-specific tax ID validation
 
-When the customer's country is `BR`:
-
-| Type | Rule |
+| Customer | Rule |
 | --- | --- |
-| Individual | `id_doc_country` must be `BR`. `tax_id` must be a valid CPF. If `id_doc_type` is `ID_CARD`, a valid RG is also accepted. |
-| Business | `country` must be `BR`. `tax_id` must be a valid CNPJ. |
+| Individual with `nationality: "BR"` | `tax_id` must be a valid CPF, whatever ID document is uploaded. |
+| Individual with `id_doc_country: "BR"` and another or no `nationality` | `tax_id` must be a valid CPF. If `id_doc_type` is `ID_CARD`, a valid RG is also accepted. |
+| Business with `country: "BR"` or `country_of_incorporation: "BR"` | `tax_id` must be a valid CNPJ. |
 
 An invalid value returns `400 invalid_cpf_tax_id`, `400 invalid_cpf_or_rg_tax_id`, or `400 invalid_cnpj_tax_id`. The same checks run on both create and update.
 
 ### Onboarding profile fields
 
-The dashboard and hosted onboarding links collect a financial and business profile for Brazilian customers: individuals with Brazilian nationality and businesses incorporated in Brazil. The API accepts the same fields on create and update. They are **optional on the API today** and will become required for customers with a Brazilian CPF or CNPJ (see [Brazil onboarding requirements](../kb/brazil-onboarding-requirements.md)). Amounts are integers in USD cents.
+The dashboard and hosted onboarding links collect a financial and business profile for Brazilian customers: individuals with Brazilian nationality and businesses incorporated in Brazil. The API accepts the same fields on create and update. They are **optional on the API today** and will become required for those customers (see [Brazil onboarding requirements](../kb/brazil-onboarding-requirements.md)). Amounts are integers in USD cents.
 
 **Individual**
 
@@ -123,6 +122,8 @@ The dashboard and hosted onboarding links collect a financial and business profi
 | `expected_transaction_countries` | List of ISO 3166-1 alpha-2 country codes |
 | `source_of_funds_description` | Text, 30 to 1000 characters |
 | `source_of_wealth_doc_file` | File URL (.jpg, .jpeg, .png or .pdf) |
+
+For an individual with `nationality: "BR"`, on `kyc_type` `standard` or `enhanced`, the dashboard and the onboarding links require `phone_number`, `occupation`, `monthly_income_amount`, `account_purpose`, `expected_monthly_volume`, `transaction_frequency`, `expected_transaction_countries`, `source_of_funds_doc_type`, `source_of_funds_description`, `source_of_funds_doc_file`, `source_of_wealth` and `source_of_wealth_doc_file`. `employer` and `net_worth_amount` are optional. The API accepts a customer without these fields today, and compliance may then ask for them through an RFI.
 
 A `source_of_wealth` that does not fit the customer returns `400 validation_failed` with the reason in `errors`. On update, the check runs only when `source_of_wealth` changes, so customers created before these rules keep their stored value.
 
