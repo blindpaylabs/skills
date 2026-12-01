@@ -74,7 +74,7 @@ When `country` is `US`, `state_province_region` must be exactly two capital lett
 
 | Customer | Rule |
 | --- | --- |
-| Individual with `nationality: "BR"` | `tax_id` must be a valid CPF, whatever ID document is uploaded. |
+| Individual with `nationality: "BR"` | `tax_id` must be a valid CPF, whatever ID document is uploaded and wherever the customer lives. There is no separate field for a foreign tax ID such as an SSN. |
 | Individual with `id_doc_country: "BR"` and another or no `nationality` | `tax_id` must be a valid CPF. If `id_doc_type` is `ID_CARD`, a valid RG is also accepted. |
 | Business with `country: "BR"` or `country_of_incorporation: "BR"` | `tax_id` must be a valid CNPJ. |
 
@@ -92,9 +92,28 @@ The dashboard and hosted onboarding links collect a financial and business profi
 | `occupation` | Text, up to 255 characters. The dashboard offers `Employee`, `Public servant`, `Business owner or self-employed`, `Student`, `Retired` and `Unemployed` |
 | `monthly_income_amount` | Integer, USD cents |
 | `employer`, `net_worth_amount` | Optional. Text up to 255 characters, and integer USD cents. The dashboard no longer asks for them |
-| `expected_monthly_volume` | `under_1k`, `1k_5k`, `5k_10k`, `10k_50k`, `50k_100k`, `over_100k` |
-| `transaction_frequency` (per month) | `under_1`, `1_5`, `6_20`, `21_50`, `over_50` |
+| `expected_monthly_volume` | `under_1k`, `1k_5k`, `5k_10k`, `10k_50k`, `50k_100k`, `over_100k` (ranges below) |
+| `transaction_frequency` (per month) | `under_1`, `1_5`, `6_20`, `21_50`, `over_50` (ranges below) |
 | `source_of_wealth` | `salary_or_wages`, `business_dividends_or_profits`, `investments`, `asset_sales`, `gambling`, `inheritance`, `affiliate_or_royalty_income`, `savings`, and the Brazil-only `income_tax_return`, `pro_labore`, `decore`, `employment_or_service_contract` and `deed`. Brazilian nationals cannot send `client_investor_contributions` or `charitable_contributions`, and only Brazilian nationals can send the Brazil-only values |
+
+Each `expected_monthly_volume` band includes its lower bound and excludes its upper one, in USD per month. `transaction_frequency` counts whole transactions per month.
+
+| `expected_monthly_volume` | USD per month |
+| --- | --- |
+| `under_1k` | under $1,000 |
+| `1k_5k` | $1,000 to $4,999.99 |
+| `5k_10k` | $5,000 to $9,999.99 |
+| `10k_50k` | $10,000 to $49,999.99 |
+| `50k_100k` | $50,000 to $99,999.99 |
+| `over_100k` | $100,000 or more |
+
+| `transaction_frequency` | Transactions per month |
+| --- | --- |
+| `under_1` | fewer than 1 |
+| `1_5` | 1 to 5 |
+| `6_20` | 6 to 20 |
+| `21_50` | 21 to 50 |
+| `over_50` | more than 50 |
 
 **Business**
 

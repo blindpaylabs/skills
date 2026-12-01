@@ -19,7 +19,7 @@ On November 10, 2025, the Central Bank of Brazil (Banco Central do Brasil) issue
 
 These requirements apply only to:
 
-- **Individuals with Brazilian nationality**, identified by their CPF.
+- **Individuals with Brazilian nationality**, identified by their CPF, sent in `tax_id` even when they live outside Brazil.
 - **Businesses incorporated in Brazil**, identified by their CNPJ.
 
 Customers from other countries are not affected.
@@ -103,7 +103,7 @@ The BlindPay dashboard and the hosted [onboarding links](https://blindpay.com/do
 | Occupation | `occupation` (`employer` is optional) |
 | Monthly income | `monthly_income_amount` (USD cents) |
 | Purpose of the relationship | `account_purpose` (individuals), `account_purposes` and `account_purpose_other` (businesses) |
-| Expected activity | `expected_monthly_volume` and `transaction_frequency` (individuals), `monthly_payment_volume` and `payments_per_month` (businesses), `expected_transaction_countries` |
+| Expected activity | `expected_monthly_volume` and `transaction_frequency` (individuals), `monthly_payment_volume` and `payments_per_month` (businesses), `expected_transaction_countries`. Values and ranges in [Onboarding profile fields](../essentials/customers.md#onboarding-profile-fields) |
 | Source of funds | `source_of_funds_doc_type`, `source_of_funds_description`, `source_of_funds_doc_file` (bank statements) |
 | Source of wealth | `source_of_wealth` (individuals and businesses accept different values), `source_of_wealth_doc_file` |
 | Corporate documents | `incorporation_doc_file`, `cnpj_registration_doc_file` |
