@@ -71,6 +71,22 @@ For payins and payouts, `cover_fees` determines who absorbs the fee: `false` mea
 
 For payins, payouts, and transfers, `cover_fees` determines who absorbs the fee: `false` means the recipient amount is reduced by the fee (the common case), `true` means the fee is added on top of what the sender sends. See [payins](../payins/payins.md), [payouts](../payouts/payouts.md), and [send](../wallets/send.md) for the full breakdown.
 
+## Plaid bank account fees
+
+Connecting and checking bank accounts through Plaid has a per-request cost, charged on your invoice at the end of the billing cycle:
+
+| Request | When it happens | Price |
+| --- | --- | --- |
+| Account verification (Plaid Auth) | Once per bank login the customer connects through Plaid, no matter how many accounts they pick | **$1.00** |
+| Ownership check (Plaid Identity Match) | Once per bank account created through [Plaid](../payouts/bank-accounts.md#connect-with-plaid), to confirm the customer owns it | **$1.00** |
+| [Balance check](../payouts/bank-accounts.md#check-the-balance) | Every successful balance request | **$0.05** |
+
+For example, a customer who connects one bank login with two accounts costs $3.00: one verification and two ownership checks. Connecting an account that is already connected costs nothing.
+
+Plaid fees are always charged on top of your monthly minimum: they never count toward it, even when your transactions already cover the whole minimum. For example, with a $5,000 monthly minimum, 10 connected accounts (one login each, $20) and 300 balance checks ($15), the invoice is $5,035, whether your transaction fees for the month were $1,000 or $9,000. Each type appears as its own line on the invoice.
+
+Failed requests and requests on development instances are never billed. An ownership check is billed even when the account fails it, because the bank still answered.
+
 ## Partner fees
 
 You can add your own markup on top of BlindPay's fee using partner fees: a percentage or flat amount you configure per payin and per payout. BlindPay collects it from your customers as transactions happen, and releases the accumulated balance to you on the 1st of the following month, net of your own BlindPay invoice for that cycle.
@@ -79,7 +95,7 @@ See [partner fees](partner-fees.md) for how to configure, track, and withdraw pa
 
 ## Development instances
 
-Development instances never generate invoices. Virtual accounts, payins, payouts, and transfers on a development instance are free to use while you build and test.
+Development instances never generate invoices. Virtual accounts, payins, payouts, transfers, and Plaid bank account connections and balance checks on a development instance are free to use while you build and test.
 
 ## Invoices
 

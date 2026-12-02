@@ -311,7 +311,11 @@ Save the bank account ID (`ba_...`) for use in payout quotes.
 
 This feature is gated by `subscription_features.plaid` on the instance. Contact BlindPay to enable it. Calling the endpoint below on a production instance without it enabled returns a 400 `plaid_not_supported` error. Development instances always have it enabled.
 
-Instead of entering ACH details manually, a customer can connect their bank account through Plaid. BlindPay reads the verified routing and account numbers directly from Plaid, so there's no manual entry and no micro-deposit wait. The resulting bank account is `type: "ach"`, carries the timestamp `plaid_connected_at`, and can fund an `ach_pull` payin instead of a manual bank transfer; see [Payins](../payins/payins.md#pull-funding-from-a-plaid-connected-account).
+Instead of entering ACH details manually, a customer can connect their bank account through Plaid. BlindPay reads the verified routing and account numbers directly from Plaid, so there's no manual entry and no micro-deposit wait. The resulting bank account is `type: "ach"`, carries the timestamp `plaid_connected_at` and the bank it belongs to (`plaid_institution_id` and `plaid_institution_name`, as reported by Plaid), and can fund an `ach_pull` payin instead of a manual bank transfer; see [Payins](../payins/payins.md#pull-funding-from-a-plaid-connected-account).
+
+**Warning:**
+
+On production instances, each bank account connected through Plaid is billed on your monthly invoice, on top of your monthly minimum: $1.00 to verify each bank login and $1.00 to check the customer owns each account. Failed requests and development instances are never billed. See [Billing](../essentials/billing.md#plaid-bank-account-fees).
 
 There is a single endpoint. It returns a `url` to a BlindPay hosted page that renders nothing but Plaid Link; render it in an iframe on your own page, or open it in a new tab, and BlindPay does the rest. The `token` in the URL is a signed, short-lived session token that carries everything the page needs; treat the URL as a secret for that customer.
 
@@ -362,6 +366,41 @@ The same connection is never turned into two bank accounts, even if the customer
 **Note:**
 
 BlindPay never returns or stores the Plaid access token in plaintext anywhere reachable from the API, logs, or webhook payloads.
+
+### Check the balance
+
+Retrieve the real-time balance of a Plaid-connected bank account, for example to confirm the customer has enough funds before creating an `ach_pull` payin. BlindPay asks the bank for a fresh balance on every request.
+
+```bash [Request]
+curl --request GET \
+  --url https://api.blindpay.com/v1/instances/in_000000000000/customers/re_000000000000/bank-accounts/ba_000000000000/balance \
+  --header 'Authorization: Bearer YOUR_API_KEY'
+```
+
+```json [Response]
+{
+  "bank_account_id": "ba_000000000000",
+  "available": 10043,
+  "current": 11050,
+  "currency": "USD",
+  "last_updated_at": null
+}
+```
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `available` | integer or null | Amount the account holder can spend or withdraw right now, in cents. `null` when the bank does not report it. |
+| `current` | integer or null | Total amount in the account, including pending transactions, in cents. `null` when the bank does not report it. |
+| `currency` | string or null | ISO 4217 currency code of the balances. |
+| `last_updated_at` | string (date-time) or null | When the bank last refreshed the balance. `null` for a real-time balance. |
+
+Bank accounts added manually, without Plaid, fail with 400 `bank_account_not_plaid_connected`. When the bank does not return a balance (for example, the customer needs to log in to their bank again, or the bank is down), the request fails with 400 `plaid_balance_unavailable`; try again, and connect the account again if it keeps failing.
+
+**Warning:**
+
+Each successful balance request on a production instance is billed on your monthly invoice, on top of your monthly minimum. Failed requests and development instances are never billed. See [Billing](../essentials/billing.md#plaid-bank-account-fees).
+
+Every balance request, successful or not, is recorded in your instance's audit logs.
 
 ## Compliance fields for ACH, wire, RTP, and SWIFT
 
