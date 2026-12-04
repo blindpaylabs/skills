@@ -31,6 +31,7 @@ Every payout follows the same three-step pattern:
 | `ted` | Brazil |
 | `spei_bitso` | Mexico |
 | `ach_cop_bitso` | Colombia |
+| `bre_b_bitso` | Colombia |
 | `transfers_bitso` | Argentina |
 | `sepa` | Europe (SEPA zone) |
 | `faster_payments` | United Kingdom |

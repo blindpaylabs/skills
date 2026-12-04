@@ -33,6 +33,7 @@ All bank account data must be valid, even on development instances. Validation (
 | `ted` | Brazil | ~1 business day |
 | `spei_bitso` | Mexico | instant |
 | `ach_cop_bitso` | Colombia | ~1 business day |
+| `bre_b_bitso` | Colombia | instant |
 | `transfers_bitso` | Argentina | instant |
 | `sepa` | Europe (SEPA zone) | ~1 business day |
 | `faster_payments` | United Kingdom | 5 to 30 minutes |
@@ -54,6 +55,7 @@ High transaction volumes may affect estimated payout delivery times.
 | `ted` | `name`, `beneficiary_name`, `ted_cpf_cnpj`, `ted_bank_code`, `ted_branch_code`, `account_number`, `account_type` | Same field shape as `pix_safe`, except `ted_bank_code` is keyed by COMPE instead of ISPB |
 | `spei_bitso` | `name`, `spei_protocol`, `spei_clabe`, `beneficiary_name` | `spei_institution_code` required for `debitcard`/`phonenum` protocols |
 | `ach_cop_bitso` | `name`, `ach_cop_beneficiary_first_name`, `ach_cop_beneficiary_last_name`, `ach_cop_document_id`, `ach_cop_document_type`, `ach_cop_email`, `ach_cop_bank_code`, `ach_cop_bank_account`, `account_type` | `ach_cop_document_type` is `CC`, `CE`, `NIT`, `PASS`, or `PEP`. `ach_cop_document_id` must match the type: `CC` 3 to 10 digits, `CE` 6 to 10 digits, `NIT` 9 digits (10 with the verifier), `PASS` 3 to 15 letters or digits. `NIT` is for companies only |
+| `bre_b_bitso` | `name`, `bre_b_key`, `bre_b_beneficiary_name`, `bre_b_document_type`, `bre_b_document_id` | `bre_b_key` is the recipient's Bre-B key: an alias such as `@fernando`, a Colombian mobile number, an email, or an identification number. `bre_b_document_type` and `bre_b_document_id` follow the same rules as `ach_cop_bitso` and must belong to the key's owner, otherwise the payout fails and is refunded |
 | `transfers_bitso` | `name`, `transfers_type`, `transfers_account`, `beneficiary_name` | `transfers_type` is `CVU`, `CBU`, or `ALIAS` |
 | `sepa` | `name`, `account_class`, `sepa_iban`, `sepa_beneficiary_legal_name`, `sepa_beneficiary_address_line_1`, `sepa_beneficiary_city`, `sepa_beneficiary_postal_code`, `sepa_beneficiary_country` | The IBAN's country code must match `sepa_beneficiary_country`. `sepa_beneficiary_bic` is optional: when omitted it is derived from the IBAN, and the request fails if it cannot be derived. Some destinations are individual-only; see [Payment methods](../kb/payment-methods.md#sepa-destinations) |
 | `faster_payments` | `name`, `account_class`, `faster_payments_sort_code`, `faster_payments_account_number`, `faster_payments_beneficiary_legal_name`, `faster_payments_beneficiary_address_line_1`, `faster_payments_beneficiary_city`, `faster_payments_beneficiary_country` | `faster_payments_sort_code` is 6 digits (dashes and spaces are stripped), `faster_payments_account_number` is 8 digits. `faster_payments_beneficiary_address_line_2`, `faster_payments_beneficiary_state_province_region` and `faster_payments_beneficiary_postal_code` are optional |
@@ -248,6 +250,21 @@ curl --request POST \
   "ach_cop_email": "<Replace this>",
   "ach_cop_bank_code": "<Replace this>",
   "ach_cop_bank_account": "<Replace this>"
+}'
+```
+
+```bash [🇨🇴 Bre-B]
+curl --request POST \
+  --url https://api.blindpay.com/v1/instances/in_000000000000/customers/re_000000000000/bank-accounts \
+  --header 'Authorization: Bearer YOUR_API_KEY' \
+  --header 'Content-Type: application/json' \
+  --data '{
+  "type": "bre_b_bitso",
+  "name": "Display Name",
+  "bre_b_key": "<Replace this>",
+  "bre_b_beneficiary_name": "<Replace this>",
+  "bre_b_document_type": "<Replace this>",
+  "bre_b_document_id": "<Replace this>"
 }'
 ```
 

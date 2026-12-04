@@ -19,6 +19,7 @@ BlindPay supports bank transfers over local rails in the US, Brazil, Mexico, Col
 | SPEI | 🇲🇽 Mexico | MXN | Receive + send |
 | PSE | 🇨🇴 Colombia | COP | Receive |
 | ACH Colombia | 🇨🇴 Colombia | COP | Send |
+| Bre-B | 🇨🇴 Colombia | COP | Receive + send |
 | Transfers 3.0 | 🇦🇷 Argentina | ARS | Receive + send |
 | SEPA | 🇪🇺 Europe (SEPA zone) | EUR | Send |
 | Faster Payments | 🇬🇧 United Kingdom | GBP | Send |
