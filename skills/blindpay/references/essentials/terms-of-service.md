@@ -36,21 +36,23 @@ curl --request POST \
   }'
 ```
 
-The response is a URL with the following query parameters:
+The request body takes:
 
-```bash [URL example]
-https://app.blindpay.com/e/terms-of-service?session_token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...&idempotency_key=5d8b149e-a55d-4b5b-a8f8-7c4fa315f854&instance_id=in_000000000000&redirect_url=
-```
-
-| Param | Required | Example |
+| Field | Required | Description |
 | --- | --- | --- |
-| `session_token` | Yes | JWT |
-| `idempotency_key` | Yes | uuid |
-| `instance_id` | Added by BlindPay | `in_000000000000` (used to load your instance logo, name and accent color on the page) |
-| `redirect_url` | No | `https://yourapp.com/` |
-| `customer_id` | No | `re_000000000000` (required when accepting a new terms of service version) |
+| `idempotency_key` | Yes | A uuid. Reusing it is rejected. |
+| `redirect_url` | No | Where the customer lands after accepting, for example `https://yourapp.com/tos-accepted`. Must use `https`. |
+| `customer_id` | No | `re_000000000000`. Binds the session to this existing customer of your instance: only that customer can accept it. Required when accepting a new terms of service version. |
 
 We strongly recommend adding a `redirect_url` so the customer lands back in your application after accepting.
+
+The response is a URL to the hosted page:
+
+```bash [URL example]
+https://app.blindpay.com/e/terms-of-service?session_token=SESSION_TOKEN&idempotency_key=5d8b149e-a55d-4b5b-a8f8-7c4fa315f854&instance_id=in_000000000000
+```
+
+Use the URL as it is. The session expires one hour after you create it and can be accepted once. The `redirect_url` and `customer_id` are stored with the session, so editing the URL does not change where the customer lands or which customer accepts.
 
 The page shows your instance logo and name, and paints the accept button with your accent color, when set. Configure both in the dashboard under Settings, Instance.
 
@@ -68,7 +70,7 @@ The terms of service page can be rendered in an iframe on any site. The other ho
 
 ## Accepting a new version
 
-Each `tos_id` is tied to the terms of service version active when it was generated, and can only ever be linked to one customer. If BlindPay updates the terms, calls to the payout quote and payin quote endpoints return an error with message `please_accept_terms_of_service` for customers whose acceptance predates the new version. Generate a new URL, set `customer_id` on it, and have the customer accept again. Once accepted, the quote endpoints stop returning the error.
+Each `tos_id` is tied to the terms of service version active when it was generated, and can only ever be linked to one customer. If BlindPay updates the terms, calls to the payout quote and payin quote endpoints return an error with message `please_accept_terms_of_service` for customers whose acceptance predates the new version. Generate a new URL with `customer_id` in the request body, and have the customer accept again. Adding `customer_id` to the URL yourself does not work: the session only accepts the customer it was created for. Once accepted, the quote endpoints stop returning the error.
 
 ## Passthrough Terms of Service
 

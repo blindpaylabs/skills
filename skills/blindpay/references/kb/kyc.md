@@ -164,20 +164,23 @@ curl --request POST \
   }'
 ```
 
-The response is a URL with the following query parameters:
+The request body takes:
+
+| Field | Required | Description |
+| --- | --- | --- |
+| `idempotency_key` | Yes | A uuid. Reusing it is rejected. |
+| `redirect_url` | No | Where the customer lands after accepting, for example `https://yourapp.com/tos-accepted`. Must use `https`. |
+| `customer_id` | No | `re_000000000000`. Binds the session to this existing customer of your instance: only that customer can accept it. Required when accepting a new TOS version. |
+
+We strongly recommend adding a `redirect_url` so the customer lands back in your application after accepting.
+
+The response is a URL to the hosted page:
 
 ```bash [URL example]
-https://app.blindpay.com/e/terms-of-service?session_token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...&idempotency_key=5d8b149e-a55d-4b5b-a8f8-7c4fa315f854&redirect_url=
+https://app.blindpay.com/e/terms-of-service?session_token=SESSION_TOKEN&idempotency_key=5d8b149e-a55d-4b5b-a8f8-7c4fa315f854&instance_id=in_000000000000
 ```
 
-| Param | Required | Example |
-| --- | --- | --- |
-| `session_token` | Yes | JWT |
-| `idempotency_key` | Yes | uuid |
-| `redirect_url` | No | `https://yourapp.com/` |
-| `customer_id` | No | `re_000000000000` (required when accepting a new TOS version) |
-
-We strongly recommend adding a `redirect_url` parameter so the customer lands back in your application after accepting.
+Use the URL as it is. The `redirect_url` and `customer_id` are stored with the session, so editing the URL does not change where the customer lands or which customer accepts.
 
 ### Accept the terms of service
 
@@ -189,7 +192,7 @@ You also receive a `tos.accept` webhook event when the terms of service is accep
 
 ### Versioning
 
-Each `tos_id` is tied to the terms of service version that was active when it was generated, and it can only ever be linked to one customer. If BlindPay updates the terms of service, calls to the payout quote or payin quote endpoints return an error with message `please_accept_terms_of_service` for customers whose acceptance predates the new version. Generate a new terms of service URL, set `customer_id` on it, and have the customer accept again. Once accepted, the quote endpoints stop returning the error.
+Each `tos_id` is tied to the terms of service version that was active when it was generated, and it can only ever be linked to one customer. If BlindPay updates the terms of service, calls to the payout quote or payin quote endpoints return an error with message `please_accept_terms_of_service` for customers whose acceptance predates the new version. Generate a new terms of service URL with the customer's `customer_id` in the request body, and have that customer accept again. Once accepted, the quote endpoints stop returning the error.
 
 ## Requests for information
 
