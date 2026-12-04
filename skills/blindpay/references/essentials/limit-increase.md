@@ -16,6 +16,10 @@ Transfer limits are calculated on the stablecoin amount transferred. Each custom
 | Daily           | US$ 50,000   | US$ 100,000  | US$ 100,000  |
 | Monthly         | US$ 100,000  | US$ 250,000  | US$ 500,000  |
 
+**Note:**
+
+These limits can be increased at any time using the [limit increase API](#request-a-limit-increase).
+
 ## Prerequisites
 
 **Before you start:**
