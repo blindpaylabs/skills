@@ -106,7 +106,7 @@ Fees can be paid by either party:
 
 **Abstracted flavor (bank-rails framing, fiat-first API surface)**
 
-Minimum and maximum amounts vary by currency, and the quote enforces them for you: if `request_amount` is outside the allowed range for that currency, the quote request fails with a dynamic error naming the min and max. Most currencies allow amounts as low as roughly $10 equivalent, but some (for example COP) require a much higher minimum in raw minor units because of the currency's smaller nominal value. Don't hardcode a single minimum across currencies; read the error if you hit the floor.
+Minimum and maximum amounts vary by currency, and the quote enforces them for you: if `request_amount` is outside the allowed range for that currency, the quote request fails with a dynamic error naming the min and max. USD and BRL allow amounts as low as $0.10 equivalent, and MXN, COP, and ARS as low as $1 equivalent (some accounts carry a higher minimum, up to $10). MXN, COP, and ARS amounts move in whole units, so the smallest payin there is one peso. Don't hardcode a single minimum across currencies; read the error if you hit the floor.
 
 **Note:**
 
@@ -114,7 +114,7 @@ The examples below use the `USDB` test stablecoin, only available on development
 
 **Advanced flavor (stablecoin and blockchain mechanics)**
 
-Minimum and maximum amounts vary by currency, and the quote enforces them for you: if `request_amount` falls outside the allowed range for that currency, the request fails with a dynamic error naming the min and max. Most currencies allow amounts as low as roughly $10 equivalent, but some (for example COP) require a much higher minimum in raw minor units because of the currency's smaller nominal value. Don't hardcode a single minimum across currencies; read the error if you hit the floor.
+Minimum and maximum amounts vary by currency, and the quote enforces them for you: if `request_amount` falls outside the allowed range for that currency, the request fails with a dynamic error naming the min and max. USD and BRL allow amounts as low as $0.10 equivalent, and MXN, COP, and ARS as low as $1 equivalent (some accounts carry a higher minimum, up to $10). MXN, COP, and ARS amounts move in whole units, so the smallest payin there is one peso. Don't hardcode a single minimum across currencies; read the error if you hit the floor.
 
 ### Whole units for MXN, COP, and ARS
 

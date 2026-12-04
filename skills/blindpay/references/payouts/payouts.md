@@ -47,7 +47,7 @@ You can add third-party bank accounts: a customer named "John" can have a payout
 | `sepa` | 50 USDC when quoting by sender amount, 40 EUR when quoting by receiver amount | `sepa_minimum_is_50_usdc`, `sepa_minimum_is_40_eur` |
 | `faster_payments` | 70 USDC when quoting by sender amount, 50 GBP when quoting by receiver amount | `faster_payments_minimum_is_70_usdc`, `faster_payments_minimum_is_50_gbp` |
 
-The SWIFT minimum applies to the requested amount before fees, on both quote-based and offramp wallet payouts. Every other rail has a 10 USD minimum sender amount, checked at quote time and rejected with `LIMITS_AMOUNT_OUT_OF_RANGE`.
+The SWIFT minimum applies to the requested amount before fees, on both quote-based and offramp wallet payouts. Every other rail has a minimum sender amount of 0.10 USD for USD and BRL, and 1 USD for MXN, COP, and ARS, on most accounts (some accounts carry a higher minimum, up to 10 USD), checked at quote time and rejected with `LIMITS_AMOUNT_OUT_OF_RANGE`. A quote whose fees leave nothing to deliver is rejected too.
 
 ### Funding source
 
