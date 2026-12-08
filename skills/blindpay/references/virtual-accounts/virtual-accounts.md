@@ -93,6 +93,43 @@ On a development instance, `routing_number` and `account_number` are not real ba
 
 A customer can't have two non-deleted, non-rejected virtual accounts on the same `banking_partner`, with one exception: on `jpmorgan`, a customer can hold multiple virtual accounts at once, since each corresponds to a separate sub-account with BlindPay's banking partner. For every other banking partner, create a new customer, delete the existing account, or wait for a rejection before retrying.
 
+## Simulate a deposit on a development instance
+
+No real money reaches a development virtual account, so you trigger deposits yourself. Each simulator creates a payin exactly as a real deposit would: same fees, same `payin.new` and `payin.complete` webhooks, and USDB delivered to the linked wallet on its testnet. The payin completes in about 30 seconds.
+
+| Account | Endpoint | `amount` unit |
+| --- | --- | --- |
+| US (`jpmorgan`) | `POST /v1/instances/{instance_id}/customers/{customer_id}/virtual-accounts/{id}/simulate-us-deposit` | USD cents |
+| Colombia (Bre-B) | `POST /v1/instances/{instance_id}/customers/{customer_id}/virtual-accounts/{id}/simulate-breb-deposit` | COP cents |
+| Mexico (SPEI CLABE) | `POST /v1/instances/{instance_id}/customers/{customer_id}/virtual-accounts/{id}/simulate-spei-deposit` | MXN cents |
+
+```bash [cURL]
+curl --request POST \
+  --url https://api.blindpay.com/v1/instances/in_000000000000/customers/re_000000000000/virtual-accounts/va_000000000000/simulate-us-deposit \
+  --header 'Authorization: Bearer YOUR_API_KEY' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "amount": 99999,
+    "rail": "ach",
+    "sender_name": "John Doe"
+  }'
+```
+
+The response is `{ "success": true }`. The deposit is processed asynchronously: list the customer's payins or wait for the `payin.new` webhook to get the payin.
+
+| Field (US) | Required | Description |
+| --- | --- | --- |
+| `amount` | Yes | Deposit amount in cents. `99999` is USD 999.99. |
+| `rail` | No | `ach` (default) or `wire`. Sets the payin's `payment_method` and the fee tier. |
+| `sender_name` | No | Name of the simulated payer. Defaults to `Development Sender`. |
+| `sender_account_number` | No | Payer account number, 4 to 17 digits. |
+| `sender_routing_number` | No | Payer ABA routing number, 9 digits. |
+| `deposit_id` | No | Reuse a value to replay the same deposit. A replay never creates a second payin. Omit it for a new deposit. |
+
+**Warning:**
+
+The simulators only work on development instances, and only on virtual accounts that settle `USDB` to a wallet on a testnet. Any other request is refused with `400`: `us_simulation_requires_development_instance` (or the matching code for Bre-B and SPEI) on a production instance, `development_instances_only_support_USDB` for another token, and `development_instances_only_support_testnet_networks` for a mainnet wallet. They are not part of the generated SDKs; call them over HTTP.
+
 ## Frequently asked questions
 
 **What is a stablecoin virtual account?** A dedicated bank account issued in your customer's name whose incoming bank deposits (ACH, wire, or SWIFT) are automatically converted to stablecoins like USDC or USDT and delivered to a linked wallet.
