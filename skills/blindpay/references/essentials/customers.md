@@ -56,7 +56,7 @@ Existing customers can also carry `kyc_type: light`, a legacy tier BlindPay no l
 | Source of Funds Document File       |
 | Purpose of Transactions             |
 | Purpose of Transactions Explanation (only when the purpose is `other`) |
-| Proof of Address - Type and Document (required on Enhanced) |
+| Proof of Address - Type and Document (required on Enhanced and for Brazilian nationals) |
 
 **Note:**
 
@@ -70,6 +70,51 @@ When `country` is `US`, `state_province_region` must be exactly two capital lett
 
 `latitude` and `longitude` are optional fields you can send on customer create (latitude between -90 and 90, longitude between -180 and 180). BlindPay forwards them to its identity and fraud-review providers as extra signal; they don't change which KYC tier is required.
 
+### Tax ID and document number
+
+`tax_id` is the customer's tax ID in their own country: the country of `nationality` for individuals and `country_of_incorporation` for businesses. For example, a CPF or CNPJ for Brazil, an SSN, ITIN or EIN for the US, an RFC for Mexico and a CUIL or CUIT for Argentina.
+
+To get the tax ID of a country before you build your form, call the public `GET /v1/available/tax-id` endpoint (no API key) with two query parameters:
+
+| Parameter | Values |
+| --- | --- |
+| `country` | ISO 3166-1 alpha-2 code: the individual's `nationality` or the business's `country_of_incorporation` |
+| `type` | `individual` or `business` |
+
+It returns the `acronym` (like `CPF` or `CNPJ`), the full `name` (like `Cadastro de Pessoas Físicas`), the validation `regex` and `format`, the `normalization` BlindPay applies before matching, and a `zod_schema` you can paste into your form validation. `regex` is `null` for countries where BlindPay does not check the format.
+
+`GET /v1/available/tax-id?country=BR&type=individual`
+
+```json
+{
+  "country": "BR",
+  "type": "individual",
+  "acronym": "CPF",
+  "name": "Cadastro de Pessoas Físicas",
+  "regex": "^\\d{11}$",
+  "format": "11 digits",
+  "normalization": "Uppercase the value and remove every character that is not A-Z, a digit, Ñ or &, then match regex",
+  "zod_schema": "z.string().transform(value => value.toUpperCase().replace(/[^A-Z\\d\\u00D1&]/g, '')).pipe(z.string().regex(/^\\d{11}$/, \"Enter a valid CPF (11 digits)\"))"
+}
+```
+
+`GET /v1/available/tax-id?country=BR&type=business`
+
+```json
+{
+  "country": "BR",
+  "type": "business",
+  "acronym": "CNPJ",
+  "name": "Cadastro Nacional da Pessoa Jurídica",
+  "regex": "^\\d{14}$",
+  "format": "14 digits",
+  "normalization": "Uppercase the value and remove every character that is not A-Z, a digit, Ñ or &, then match regex",
+  "zod_schema": "z.string().transform(value => value.toUpperCase().replace(/[^A-Z\\d\\u00D1&]/g, '')).pipe(z.string().regex(/^\\d{14}$/, \"Enter a valid CNPJ (14 digits)\"))"
+}
+```
+
+`id_doc_number` is the number printed on the uploaded identity document (passport, ID card, driver's license or residence permit). It can differ from `tax_id`, for example a passport number next to a CPF. It is optional today and **required from December 18, 2026** for new individual customers and for every new business owner (`owners[].id_doc_number`).
+
 ### Brazil-specific tax ID validation
 
 | Customer | Rule |
@@ -82,7 +127,7 @@ An invalid value returns `400 invalid_cpf_tax_id`, `400 invalid_cpf_or_rg_tax_id
 
 ### Onboarding profile fields
 
-The dashboard and hosted onboarding links collect a financial and business profile for Brazilian customers: individuals with Brazilian nationality and businesses incorporated in Brazil. The API accepts the same fields on create and update. They are **optional on the API today** and will become required for those customers (see [Brazil onboarding requirements](../kb/brazil-onboarding-requirements.md)). Amounts are integers in USD cents.
+The API accepts a financial and business profile on create and update. These fields are **optional**, except the Brazil fields listed below. Amounts are integers in USD cents.
 
 **Individual**
 
@@ -142,11 +187,9 @@ Each `expected_monthly_volume` band includes its lower bound and excludes its up
 | `source_of_funds_description` | Text, 30 to 1000 characters |
 | `source_of_wealth_doc_file` | File URL (.jpg, .jpeg, .png or .pdf) |
 
-For an individual with `nationality: "BR"`, on `kyc_type` `standard` or `enhanced`, the dashboard and the onboarding links require `phone_number`, `occupation`, `monthly_income_amount`, `account_purpose`, `expected_monthly_volume`, `transaction_frequency`, `expected_transaction_countries`, `source_of_funds_doc_type`, `source_of_funds_description`, `source_of_funds_doc_file`, `source_of_wealth` and `source_of_wealth_doc_file`. `employer` and `net_worth_amount` are optional. The API accepts a customer without these fields today, and compliance may then ask for them through an RFI.
+For an individual with `nationality: "BR"`, the dashboard and the onboarding links require `source_of_funds_doc_type`, `source_of_wealth`, `occupation`, `estimated_annual_revenue`, `account_purpose`, `expected_monthly_volume`, `proof_of_address_doc_type` and `proof_of_address_doc_file`. For a business with `country_of_incorporation: "BR"`, they require `account_purpose`, `business_type`, `business_description`, `business_industry`, `estimated_annual_revenue` and `publicly_traded`. The API enforces the same fields on create from December 18, 2026, and returns `400 validation_failed` with the missing fields in `errors`.
 
-A `source_of_wealth` that does not fit the customer returns `400 validation_failed` with the reason in `errors`. On update, the check runs only when `source_of_wealth` changes, so customers created before these rules keep their stored value.
-
-Owners accept three more roles for Brazilian businesses (`partner`, `legal_representative`, `attorney_in_fact`) and an optional `power_of_attorney_doc_file`. Individuals and owners can also send `RESIDENCE_PERMIT` as `id_doc_type`. Upload files first with the [Upload](upload.md) endpoint.
+Owners accept three more roles (`partner`, `legal_representative`, `attorney_in_fact`) and an optional `power_of_attorney_doc_file`. Individuals and owners can also send `RESIDENCE_PERMIT` as `id_doc_type`. Upload files first with the [Upload](upload.md) endpoint.
 
 ```json
 {
