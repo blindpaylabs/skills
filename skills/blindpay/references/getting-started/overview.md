@@ -19,8 +19,8 @@ BlindPay is non-custodial under the hood: funds always move through a customer t
 | Capability | Description |
 | --- | --- |
 | Virtual accounts | A dedicated US bank account issued in each customer's name, with its own routing and account number |
-| Receive (payins) | Accept ACH, wire, RTP, SWIFT, Pix, SPEI, Transfers, or PSE deposits; every incoming payment is tracked as a payin |
-| Send (payouts) | Pay out to any bank account: ACH, wire, SWIFT, RTP, Pix, SPEI, ACH COP, Transfers, SEPA, or Faster Payments |
+| Receive (payins) | Accept ACH, wire, RTP, SWIFT, Pix, SPEI, Transfers, Bre-B, or PSE deposits; every incoming payment is tracked as a payin |
+| Send (payouts) | Pay out to any bank account: ACH, wire, SWIFT, RTP, Pix, SPEI, Bre-B, ACH COP, Transfers, SEPA, or Faster Payments |
 | Webhooks | Real-time events for every deposit and payout state change |
 
 ## Supported corridors
@@ -38,6 +38,7 @@ BlindPay is non-custodial under the hood: funds always move through a customer t
 | Pix | BRL | Receive + send | Instant (up to 5 min to confirm) |
 | SPEI | MXN | Receive + send | Instant (up to 10 min to confirm) |
 | Transfers | ARS | Receive + send | Instant (up to 10 min to confirm) |
+| Bre-B | COP | Receive + send | Instant (up to 5 min to confirm) |
 | PSE | COP | Receive | Up to 10 min (payment link) |
 | ACH COP | COP | Send | ~1 business day |
 | SEPA | EUR | Send | ~1 business day |
@@ -51,7 +52,7 @@ The same model applies, read through a bank-rails lens:
 
 | Verb | What it means in fiat terms | Docs |
 | --- | --- | --- |
-| Receive | A bank deposit (ACH, wire, Pix, SPEI, Transfers, PSE) arrives and is recorded as a payin | [Bank transfer in](../payins/payins.md) |
+| Receive | A bank deposit (ACH, wire, Pix, SPEI, Transfers, Bre-B, PSE) arrives and is recorded as a payin | [Bank transfer in](../payins/payins.md) |
 | Send | A payout moves funds out to any bank account you've added for a customer | [Pay out to bank](../payouts/payouts.md) |
 
 ## How funds move
