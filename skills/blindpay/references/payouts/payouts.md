@@ -247,6 +247,16 @@ Development instances complete payouts automatically. Force a `failed` or `refun
 | `77700` ($777.00) | `refunded` (EVM payouts also fire a real on-chain refund transaction) |
 | any other amount | `completed` |
 
+## Track a payout externally
+
+Every payout you read with your API key carries `tracking_url`, a link to BlindPay's hosted tracking page for the recipient. It holds a token in its `t` parameter that opens the full view, including the recipient's name and bank details, so share it only with the recipient. The link does not expire.
+
+The page and `GET /e/payouts/{id}` need no API key. Without the token, or with a token for another payout, they answer the reduced view (`access` is `reduced`): status, amounts, network, dates and the `step` of each tracking object.
+
+```bash [cURL]
+curl "https://api.blindpay.com/v1/e/payouts/po_000000000000?tracking_token=TRACKING_TOKEN"
+```
+
 ## Webhooks
 
 **Note:**

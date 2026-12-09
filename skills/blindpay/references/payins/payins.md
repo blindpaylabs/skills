@@ -393,13 +393,17 @@ If you pass none of `limit`, `starting_after`, or `ending_before`, the endpoint 
 
 ## Track a payin externally
 
-`GET /e/payins/{id}` returns the same payin fields as [Retrieve a payin](#retrieve-a-payin), but requires no API key: anyone with the payin id can call it. Use it to power a public tracking page or a receipt for the payer, who never has an API key of their own.
+`GET /e/payins/{id}` requires no API key. Use it to power a public tracking page or a receipt for the payer, who never has an API key of their own.
+
+The payin id alone gets a reduced view: `access` is `reduced`, with the status, amounts, token, network, dates, the `step` of each tracking object, and the payment instructions needed to complete the deposit (`pix_code`, `clabe`, `memo_code`, `blindpay_bank_details` on US bank rails, `pse_payment_link`, and `ted_instruction` / `transfers_instruction` without payer PII; `card_instruction` always requires `checkout_token`). Customer and sender PII, wallet addresses, and related ids are left out, because an id leaks easily (webhooks, logs, screenshots).
+
+For the full payin, send the `tracking_token` that comes in the payin's `tracking_url`. Every payin you read with your API key carries `tracking_url`, a link to BlindPay's hosted tracking page with the token in its `t` parameter: share that link with the payer.
 
 ```bash [cURL]
-curl https://api.blindpay.com/v1/e/payins/pi_000000000000
+curl "https://api.blindpay.com/v1/e/payins/pi_000000000000?tracking_token=TRACKING_TOKEN"
 ```
 
-The following fields are always removed from the response, even though they exist on the authenticated payin object: `id_doc_front_file`, `id_doc_back_file`, `selfie_file`, `proof_of_address_doc_file`, `source_of_funds_doc_file`, `incorporation_doc_file`, `proof_of_ownership_doc_file`, `transaction_document_file`, `transaction_document_id`, `aiprise_validation_key`, `kyc_warnings`, `signed_transaction`, `ip_address`. Every other field, including the receiver's name, tax id, and address, is returned unmodified since the tracking page needs them.
+The following fields are always removed from the full view, even though they exist on the authenticated payin object: `id_doc_front_file`, `id_doc_back_file`, `selfie_file`, `proof_of_address_doc_file`, `source_of_funds_doc_file`, `incorporation_doc_file`, `proof_of_ownership_doc_file`, `transaction_document_file`, `transaction_document_id`, `aiprise_validation_key`, `kyc_warnings`, `signed_transaction`, `ip_address`. Every other field, including the receiver's name, tax id, and address, is returned unmodified since the tracking page needs them.
 
 ## Testing
 

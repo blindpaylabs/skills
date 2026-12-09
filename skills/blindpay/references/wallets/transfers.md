@@ -194,10 +194,12 @@ The response wraps the array in a `pagination` object:
 BlindPay also exposes an unauthenticated tracking endpoint for building a public status page or printed receipt for the recipient:
 
 ```bash [cURL]
-curl https://api.blindpay.com/v1/e/transfers/tr_000000000000
+curl "https://api.blindpay.com/v1/e/transfers/tr_000000000000?tracking_token=TRACKING_TOKEN"
 ```
 
-No API key and no `instance_id` are needed, the transfer `id` alone is the lookup key. The response is the same transfer object [retrieve a transfer](#retrieve-a-transfer) returns, including the receiving customer's name and the source wallet's address: nothing on the transfer is stripped for this endpoint, so treat the `id` itself as the access control and don't leak it anywhere you wouldn't share the transfer's details.
+No API key is needed. With the transfer `id` alone the response is the reduced view: `access` is `reduced`, with the status, amounts, tokens, network, dates and the `step` of each tracking object, and no names, wallet addresses or related ids.
+
+With the `tracking_token` from the transfer's `tracking_url` the response is the same transfer object [retrieve a transfer](#retrieve-a-transfer) returns, including the receiving customer's name and the wallet addresses. Every transfer you read with your API key carries `tracking_url`, a link to BlindPay's hosted tracking page with the token in its `t` parameter. Share it only with people who may see the transfer's details: the link does not expire.
 
 ## Webhooks
 
