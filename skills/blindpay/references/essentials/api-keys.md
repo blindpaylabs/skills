@@ -53,7 +53,9 @@ Done. Authenticate all requests by passing the header `Authorization: Bearer YOU
 
 Restrict a key to a fixed set of source IPs by setting `ip_whitelist` when you create it via the API. Only IPv4 addresses are accepted; an IPv6 address is rejected with `400 VALIDATION_FAILED`.
 
-Leave `ip_whitelist` `null` or omit it (the default) to allow requests from any IP. When it's set, it is enforced on every request made with the key, not just at creation: a request from an IP outside the list fails with `401 AUTH_IP_BLOCKED` before it reaches your resource.
+On a production instance, `ip_whitelist` is required and must list at least one address: a production key without it is rejected with `400 VALIDATION_MISSING_REQUIRED_FIELDS` (`ip_whitelist_required`). On a development instance, leave `ip_whitelist` `null` or omit it (the default) to allow requests from any IP. When it's set, it is enforced on every request made with the key, not just at creation: a request from an IP outside the list fails with `401 AUTH_IP_BLOCKED` before it reaches your resource.
+
+Change the list at any time with `PUT /v1/instances/{instance_id}/api-keys/{id}`, or with the pencil icon next to the key in the dashboard. The list you send replaces the current one, a production key must keep at least one address, and the change applies to the next request made with the key. Like creating a key, updating one requires a dashboard (user) session.
 
 ## Key types
 
