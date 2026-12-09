@@ -106,10 +106,10 @@ It returns the `acronym` (like `CPF` or `CNPJ`), the full `name` (like `Cadastro
   "type": "business",
   "acronym": "CNPJ",
   "name": "Cadastro Nacional da Pessoa Jurídica",
-  "regex": "^\\d{14}$",
-  "format": "14 digits",
+  "regex": "^[A-Z0-9]{12}\\d{2}$",
+  "format": "14 characters, the last 2 digits",
   "normalization": "Uppercase the value and remove every character that is not A-Z, a digit, Ñ or &, then match regex",
-  "zod_schema": "z.string().transform(value => value.toUpperCase().replace(/[^A-Z\\d\\u00D1&]/g, '')).pipe(z.string().regex(/^\\d{14}$/, \"Enter a valid CNPJ (14 digits)\"))"
+  "zod_schema": "z.string().transform(value => value.toUpperCase().replace(/[^A-Z\\d\\u00D1&]/g, '')).pipe(z.string().regex(/^[A-Z0-9]{12}\\d{2}$/, \"Enter a valid CNPJ (14 characters, the last 2 digits)\"))"
 }
 ```
 
