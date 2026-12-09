@@ -167,14 +167,14 @@ Otherwise:
 
 ### Request schema
 
-The `request` field is an array of **sections**. Each section is a self-contained question with a `title`, a `description` written by compliance, and one or more **fields** the customer must fill in.
+The `request` field is an array of **sections**. Each section is a self-contained question with a `title`, a `description` written by compliance, and zero or more **fields** the customer must fill in. A section with an empty `fields` array is display-only: render the `title` and `description` with no inputs, nothing to collect. The request as a whole always has at least one field somewhere.
 
 | Property              | Type      | Description                                                                  |
 | --------------------- | --------- | ---------------------------------------------------------------------------- |
 | `title`               | `string`  | Section heading shown above the inputs.                                      |
 | `description`         | `string`  | Compliance's prompt to the customer. Render verbatim.                        |
 | `supporting_document` | `string`  | Optional. URL to a template or example document (e.g. a Google Drive link).  |
-| `fields`              | `Field[]` | The inputs to render and collect.                                            |
+| `fields`              | `Field[]` | The inputs to render and collect. Empty for a display-only section.          |
 
 Each entry in `fields`:
 

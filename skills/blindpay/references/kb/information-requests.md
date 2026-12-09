@@ -18,7 +18,7 @@ Compliance creates an RFI whenever a customer's submission is missing informatio
 - An ownership structure that needs an updated share register or UBO documentation
 - Source of funds or source of wealth that needs supporting evidence
 
-Each RFI is built as a list of sections. Each section has a title, a description explaining what compliance needs, and one or more fields the customer must fill in (text, file upload, or dropdown). A single RFI can mix document uploads with free-text explanations.
+Each RFI is built as a list of sections. Each section has a title, a description explaining what compliance needs, and fields the customer must fill in (text, file upload, or dropdown). A section can also be display-only, with no fields at all, when compliance only needs to share information rather than collect it. A single RFI can mix document uploads, free-text explanations, and display-only notices.
 
 ## What happens to the customer
 
