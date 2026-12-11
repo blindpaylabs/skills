@@ -132,6 +132,18 @@ curl --request POST \
 }'
 ```
 
+```bash [Europe and UK (IBAN)]
+curl --request POST \
+  --url https://api.blindpay.com/v1/instances/in_000000000000/customers/re_000000000000/virtual-accounts \
+  --header 'Authorization: Bearer YOUR_API_KEY' \
+  --header 'Content-Type: application/json' \
+  --data '{
+  "banking_partner": "cj",
+  "token": "USDC",
+  "blockchain_wallet_id": "bw_000000000000"
+}'
+```
+
 ```bash [Mexico (SPEI CLABE)]
 curl --request POST \
   --url https://api.blindpay.com/v1/instances/in_000000000000/customers/re_000000000000/virtual-accounts \
@@ -146,7 +158,7 @@ curl --request POST \
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `banking_partner` | `jpmorgan`, `citi`, `hsbc`, `cfsb`, `portage`, `bre_b`, `spei` | Yes | Which value is available depends on your instance and the customer's eligibility, see [Banking partner eligibility](#banking-partner-eligibility) below. |
+| `banking_partner` | `jpmorgan`, `citi`, `hsbc`, `cfsb`, `portage`, `bre_b`, `spei`, `cj` | Yes | Which value is available depends on your instance and the customer's eligibility, see [Banking partner eligibility](#banking-partner-eligibility) below. |
 | `token` | `USDC`, `USDT`, `USDB` | Yes | Settlement stablecoin. `USDT` requires the linked wallet's network to be Polygon, Ethereum, or Solana. `USDB` is development-only. |
 | `blockchain_wallet_id` | string (`bw_...`) | Yes | Must belong to the same customer. |
 | `sole_proprietor_doc_type` | `master_service_agreement`, `salary_slip`, `bank_statement` | Conditional | Required for sole proprietors on `cfsb`. |
@@ -160,14 +172,17 @@ A `bre_b` account returns `kyc_status: approved` right away, with `us: null` and
 
 A `spei` account also returns `kyc_status: approved` right away, with `us: null` and an `mx` object holding `mx.spei.clabe`, the CLABE payers send MXN to.
 
+A `cj` account returns `us: null` and an `eu` object with `eu.sepa` (`iban`, `bic`) for EUR, `eu.faster_payments` (`sort_code`, `account_number`) for GBP, `eu.beneficiary.name` and `eu.receiving_bank`. One IBAN receives both currencies.
+
 You can update `token`, `blockchain_wallet_id`, and `partner_fee_id` on an existing virtual account (`partner_fee_id: null` clears the pin back to the instance default); `banking_partner` cannot be changed after creation.
 
 ## Banking partner eligibility
 
 - `cfsb` requires the customer's `country` to be `US`. If the customer is an individual, `business_type` must also be `sole_proprietorship`.
-- Individual customers are supported on `jpmorgan`, `portage`, `bre_b` and `spei`. Sole proprietors can also use `cfsb`.
+- Individual customers are supported on `jpmorgan`, `portage`, `bre_b`, `spei` and `cj`. Sole proprietors can also use `cfsb`.
 - `citi` requires the customer to be a business, and its `country` to not be `US`.
 - `bre_b` requires a Colombian document: individuals need a Colombian ID card (`id_doc_country: CO`), businesses need `country: CO` and a NIT in `tax_id`. Anyone else gets `bre_b_requires_colombian_document`. If the document already has a Bre-B key elsewhere, the request fails with `bre_b_document_already_linked`.
+- `cj` must be enabled on your instance (contact BlindPay), otherwise the request fails with `cj_virtual_accounts_not_enabled`. The customer needs `address_line_1`, `city`, `postal_code` and `country`. Individuals also need `first_name`, `last_name`, `date_of_birth`, `id_doc_type` and `id_doc_country`; businesses need `legal_name`, `tax_id`, `formation_date`, `website`, `business_description` and at least one owner with name, date of birth and ID document. The ID document number and expiration date come from KYC. Missing data fails with `cj_customer_fields_required`, with the missing fields in `errors`.
 - A business customer requesting `cfsb` or `citi` must also have a `country` on BlindPay's supported list for that banking partner; contact BlindPay if you're unsure whether a given country qualifies.
 
 ## Webhooks

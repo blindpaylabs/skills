@@ -21,12 +21,12 @@ BlindPay supports bank transfers over local rails in the US, Brazil, Mexico, Col
 | ACH Colombia | 🇨🇴 Colombia | COP | Send |
 | Bre-B | 🇨🇴 Colombia | COP | Receive + send |
 | Transfers 3.0 | 🇦🇷 Argentina | ARS | Receive + send |
-| SEPA | 🇪🇺 Europe (SEPA zone) | EUR | Send |
-| Faster Payments | 🇬🇧 United Kingdom | GBP | Send |
+| SEPA | 🇪🇺 Europe (SEPA zone) | EUR | Receive + send |
+| Faster Payments | 🇬🇧 United Kingdom | GBP | Receive + send |
 
 **Note:**
 
-On the receive side, US payments arrive either into a customer's own [virtual account](../virtual-accounts/virtual-accounts.md) or into BlindPay's bank details with a `memo_code`. Alternatively, an `ach_pull` payin pulls the funds directly from a bank account the customer connected through [Plaid](../payouts/bank-accounts.md#connect-with-plaid), skipping the manual transfer entirely; see [Payins](../payins/payins.md#pull-funding-from-a-plaid-connected-account).
+On the receive side, SEPA and Faster Payments deposits arrive only into a customer's own [Europe and UK virtual account](../virtual-accounts/virtual-accounts.md#europe-and-uk-iban-accounts). US payments arrive either into a customer's own [virtual account](../virtual-accounts/virtual-accounts.md) or into BlindPay's bank details with a `memo_code`. Alternatively, an `ach_pull` payin pulls the funds directly from a bank account the customer connected through [Plaid](../payouts/bank-accounts.md#connect-with-plaid), skipping the manual transfer entirely; see [Payins](../payins/payins.md#pull-funding-from-a-plaid-connected-account).
 
 **Note:**
 

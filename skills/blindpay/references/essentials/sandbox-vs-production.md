@@ -63,6 +63,7 @@ On production, BlindPay waits for the real payment to arrive before completing t
 | `bre_b` | COP | Simulate a deposit with `POST .../virtual-accounts/{id}/simulate-breb-deposit` |
 | `spei` (CLABE account) | MXN | Simulate a deposit with `POST .../virtual-accounts/{id}/simulate-spei-deposit` |
 | `ach` / `wire` (US account) | USD | Simulate a deposit with `POST .../virtual-accounts/{id}/simulate-us-deposit` |
+| `sepa` / `faster_payments` (Europe and UK account) | EUR / GBP | Simulate a deposit with `POST .../virtual-accounts/{id}/simulate-eu-deposit` |
 
 The virtual account simulators, their fields, and the USDB and testnet rules they enforce are in [Simulate a deposit on a development instance](../virtual-accounts/virtual-accounts.md#simulate-a-deposit-on-a-development-instance).
 

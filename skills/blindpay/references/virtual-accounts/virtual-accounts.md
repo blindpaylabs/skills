@@ -1,6 +1,6 @@
 # Virtual accounts
 
-Issue a virtual account (virtual bank account) that receives USD bank transfers and settles automatically to stablecoins like USDC or USDT in your customer's wallet.
+Issue a virtual account (virtual bank account) that receives USD, EUR or GBP bank transfers and settles automatically to stablecoins like USDC or USDT in your customer's wallet.
 
 Source: https://blindpay.com/docs/virtual-accounts
 
@@ -23,6 +23,7 @@ Each virtual account belongs to one customer and settles to one blockchain walle
 | US (businesses, US senders) | ACH, Wire, SWIFT | US only | 3-5 business days | $1.50/mo per account |
 | Colombia (Bre-B) | Bre-B | Colombia only | Instant | Contact BlindPay |
 | Mexico (SPEI CLABE) | SPEI | Mexico only | Instant | Contact BlindPay |
+| Europe and UK (IBAN) | SEPA (EUR), Faster Payments (GBP) | SEPA zone and UK | Contact BlindPay | Contact BlindPay |
 
 **Note:**
 
@@ -51,6 +52,16 @@ A SPEI CLABE account gives your customer a permanent 18-digit CLABE. Anyone with
 - The response returns an `mx` object with `mx.spei.clabe` instead of `us`.
 - This is not a named virtual account. Payers see `BLINDPAY LLC` as the recipient in their bank app, not your customer's name, but the CLABE is unique to this customer. That name is returned in `mx.beneficiary.name`.
 - A deposit to the CLABE is always a new payin. It never pays an open SPEI payin quote, and one-time SPEI payins from quotes keep working as before.
+
+### Europe and UK (IBAN) accounts
+
+A `cj` account gives your customer one GB IBAN that receives both EUR over SEPA and GBP over Faster Payments. Each deposit creates a payin (`sepa` or `faster_payments`), is converted from EUR or GBP to the linked stablecoin at the live rate, and settles to the linked wallet like any other virtual account deposit.
+
+- Contact BlindPay to enable it on your instance. Until then the request fails with `cj_virtual_accounts_not_enabled`.
+- Available for individuals and businesses. The customer needs a full address, and BlindPay reads the ID document number and expiration date from the customer's KYC; businesses also need every owner's ID document. Anything missing fails with `cj_customer_fields_required`, listing the missing fields in `errors`.
+- The response returns an `eu` object instead of `us`: `eu.sepa` (`iban`, `bic`), `eu.faster_payments` (`sort_code`, `account_number`), `eu.beneficiary.name` and `eu.receiving_bank`. The deposit details are empty until the account is `approved`.
+- This is a named account: payers see your customer's name as the beneficiary. The receiving bank shown to payers is `Clear Junction Limited`.
+- On a development instance the account is approved at once with a mock IBAN that no real bank recognizes. Use the [deposit simulator](#simulate-a-deposit-on-a-development-instance) instead.
 
 ### Fees on deposits
 
@@ -102,6 +113,7 @@ No real money reaches a development virtual account, so you trigger deposits you
 | US (`jpmorgan`) | `POST /v1/instances/{instance_id}/customers/{customer_id}/virtual-accounts/{id}/simulate-us-deposit` | USD cents |
 | Colombia (Bre-B) | `POST /v1/instances/{instance_id}/customers/{customer_id}/virtual-accounts/{id}/simulate-breb-deposit` | COP cents |
 | Mexico (SPEI CLABE) | `POST /v1/instances/{instance_id}/customers/{customer_id}/virtual-accounts/{id}/simulate-spei-deposit` | MXN cents |
+| Europe and UK (`cj`) | `POST /v1/instances/{instance_id}/customers/{customer_id}/virtual-accounts/{id}/simulate-eu-deposit` | EUR cents (`sepa`) or GBP cents (`faster_payments`) |
 
 ```bash [cURL]
 curl --request POST \
@@ -126,9 +138,18 @@ The response is `{ "success": true }`. The deposit is processed asynchronously: 
 | `sender_routing_number` | No | Payer ABA routing number, 9 digits. |
 | `deposit_id` | No | Reuse a value to replay the same deposit. A replay never creates a second payin. Omit it for a new deposit. |
 
+| Field (Europe and UK) | Required | Description |
+| --- | --- | --- |
+| `amount` | Yes | Deposit amount in cents of the rail currency. `100000` is EUR 1,000.00 on `sepa`, GBP 1,000.00 on `faster_payments`. |
+| `rail` | No | `sepa` (default, EUR to the IBAN) or `faster_payments` (GBP to the sort code and account number). Sets the payin's `payment_method` and currency. |
+| `sender_name` | No | Name of the simulated payer. Defaults to `Development Sender`. |
+| `sender_iban` / `sender_bic` | No | Payer IBAN and BIC, `sepa` only. |
+| `sender_sort_code` / `sender_account_number` | No | Payer sort code (6 digits) and account number (8 digits), `faster_payments` only. |
+| `deposit_id` | No | Reuse a value to replay the same deposit. A replay never creates a second payin. Omit it for a new deposit. |
+
 **Warning:**
 
-The simulators only work on development instances, and only on virtual accounts that settle `USDB` to a wallet on a testnet. Any other request is refused with `400`: `us_simulation_requires_development_instance` (or the matching code for Bre-B and SPEI) on a production instance, `development_instances_only_support_USDB` for another token, and `development_instances_only_support_testnet_networks` for a mainnet wallet. They are not part of the generated SDKs; call them over HTTP.
+The simulators only work on development instances, and only on virtual accounts that settle `USDB` to a wallet on a testnet. Any other request is refused with `400`: `us_simulation_requires_development_instance` (or the matching code for Bre-B and SPEI, and `simulated_deposit_requires_development_instance` for Europe and UK) on a production instance, `development_instances_only_support_USDB` for another token, and `development_instances_only_support_testnet_networks` for a mainnet wallet. They are not part of the generated SDKs; call them over HTTP.
 
 ## Frequently asked questions
 

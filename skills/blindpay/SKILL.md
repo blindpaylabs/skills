@@ -195,7 +195,7 @@ Five `kyc_status` values gate what a customer can do: `verifying`, `approved`, `
 
 ### Virtual accounts
 
-- [Virtual accounts](references/virtual-accounts/virtual-accounts.md) - Issue a virtual account (virtual bank account) that receives USD bank transfers and settles automatically to stablecoins like USDC or USDT in your customer's wallet.
+- [Virtual accounts](references/virtual-accounts/virtual-accounts.md) - Issue a virtual account (virtual bank account) that receives USD, EUR or GBP bank transfers and settles automatically to stablecoins like USDC or USDT in your customer's wallet.
 - [Create a virtual account](references/virtual-accounts/virtual-accounts-create.md) - Create a virtual account with the BlindPay API, from customer prerequisites and required compliance fields to the webhooks that confirm approval.
 
 ### Wallets, transfers and stablecoins
