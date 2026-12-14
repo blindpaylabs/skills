@@ -12,39 +12,26 @@ BlindPay always creates a [payout](payouts.md) automatically whenever the wallet
 
 ### Supported chains and stablecoins
 
-| Chain | Stablecoins | Minimum | Additional fee |
-| --- | --- | --- | --- |
-| Tron | USDT only | 200 USDT | 15 USDT |
-| Solana | USDC only | 50 USDC | 0.50 USDC |
-| Ethereum | USDC only | No fixed minimum* | 1 USDC |
-| Polygon | USDC and USDT | No fixed minimum* | 0 USDC |
-| Arbitrum | USDC only | No fixed minimum* | 0 USDC |
-| Base | USDC only | No fixed minimum* | 0 USDC |
-| Tempo | USDC only | No fixed minimum* | 0 USDC |
-| Arc | USDC only | No fixed minimum* | 0 USDC |
+| Chain | Stablecoins | Minimum |
+| --- | --- | --- |
+| Tron | USDT only | 200 USDT |
+| Solana | USDC only | 50 USDC |
+| Ethereum | USDC only | No fixed minimum* |
+| Polygon | USDC and USDT | No fixed minimum* |
+| Arbitrum | USDC only | No fixed minimum* |
+| Base | USDC only | No fixed minimum* |
+| Tempo | USDC only | No fixed minimum* |
+| Arc | USDC only | No fixed minimum* |
 
-*The deposit only needs to cover its fees (additional fee, percentage fee, and bank transfer fee). A deposit smaller than the total fees is not converted: no payout or quote is created, and the funds stay at the wallet's deposit address rather than being refunded automatically. Nothing fails an API call here since no API call triggered the deposit, and you won't get a payout webhook for it, so treat deposits below the minimum as something to monitor for and recover manually, not something the API surfaces an error for.
+*The deposit only needs to cover its fees. A deposit smaller than the total fees is not converted: no payout or quote is created, and the funds stay at the wallet's deposit address rather than being refunded automatically. Nothing fails an API call here since no API call triggered the deposit, and you won't get a payout webhook for it, so treat deposits below the minimum as something to monitor for and recover manually, not something the API surfaces an error for.
 
-Each mainnet network above has a matching testnet for development instances: `solana_devnet`, `sepolia`, `polygon_amoy`, `arbitrum_sepolia`, `base_sepolia`, `tempo_testnet`, `arc_testnet`. Development instances receive USDB, BlindPay's test stablecoin, instead of USDC/USDT, with no additional fee.
+Each mainnet network above has a matching testnet for development instances: `solana_devnet`, `sepolia`, `polygon_amoy`, `arbitrum_sepolia`, `base_sepolia`, `tempo_testnet`, `arc_testnet`. Development instances receive USDB, BlindPay's test stablecoin, instead of USDC/USDT.
 
 A production instance can only create offramp wallets on mainnet networks; a development instance can only create them on the matching testnet. Requesting the wrong kind fails with `BLOCKCHAIN_NETWORK_NOT_SUPPORTED`.
 
 **Warning:**
 
 If the destination bank account is `type: "sepa"`, only a subset of these networks is available as a deposit network, see [SEPA bank accounts](#sepa-bank-accounts) below.
-
-### Fee example
-
-Sending 100 USDT to an offramp wallet on Tron that settles over ACH. USDT deposits always convert at a flat 1:1 rate with no market spread, so the $1.00 in this example is guaranteed, not assumed. USDC deposits use the live market rate instead.
-
-1. Convert: 100 USDT = $100.00
-2. Additional fee: 15 USDT = $15.00
-3. Percentage fee: 0.1% of $100.00 = $0.10
-4. Bank transfer fee: $0.40 (ACH)
-
-Final: $100.00 - $15.00 - $0.10 - $0.40 = **$84.50** delivered to the recipient's bank account. The additional fee is fixed per chain (see the table above); the percentage fee and bank transfer fee depend on your pricing and the payout rail.
-
-If the wallet has a [partner fee](#partner-fee), it is deducted as well. With a 1% + $0.50 partner fee, the same deposit delivers $84.50 - $1.00 - $0.50 = **$83.00**.
 
 ## Create an offramp wallet
 

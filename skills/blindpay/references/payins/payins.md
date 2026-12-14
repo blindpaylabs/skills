@@ -264,7 +264,7 @@ curl https://api.blindpay.com/v1/instances/in_000000000000/payin-quotes \
 
 Creating the payin from that quote triggers the pull automatically; there is no `memo_code` or `blindpay_bank_details` for the payer to act on, and no manual transfer for BlindPay to wait for. If the pull cannot be initiated, the payin fails immediately with `PAYINS_FUNDING_PULL_FAILED` instead of sitting in `processing`.
 
-BlindPay's ACH-pull provider charges a flat **$1.00** fee on every pull, deducted from the amount actually pulled: the payer's connected account is debited the quote's `sender_amount` (which already includes the fee), but the pull only moves `sender_amount` minus $1.00.
+BlindPay's ACH-pull provider charges a flat fee on every pull, deducted from the amount actually pulled: the payer's connected account is debited the quote's `sender_amount` (which already includes the fee), but the pull only moves `sender_amount` minus that fee.
 
 **Note:**
 
@@ -295,7 +295,7 @@ See [cut-off times](../kb/cut-off-times.md) for the full settlement-window refer
 
 **Note:**
 
-If an OTC `pix` payin fails because the deposit never arrives, a flat $100.00 penalty is added to the quote's billing fee.
+If an OTC `pix` payin fails because the deposit never arrives, a flat penalty is added to the quote's billing fee.
 
 **Note:**
 

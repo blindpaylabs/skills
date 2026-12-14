@@ -282,7 +282,7 @@ Some `payer_rules` fields are validated against a specific format, not just chec
 
 Pulling this way also requires the `plaid` subscription feature on the instance itself. On an instance without it, an `ach_pull` quote fails with `BANK_ACCOUNTS_PLAID_NOT_ENABLED` before BlindPay even looks up the account. Contact BlindPay to enable Plaid for your instance.
 
-Pulling through Plaid adds a flat **$1.00** fee on top of `sender_amount`, since BlindPay's ACH-pull provider charges it back to the payer. The `sender_amount` this endpoint returns already includes that fee, so it's the full amount to show the payer; the pull itself moves `sender_amount` minus the $1.00 fee.
+Pulling through Plaid adds a flat fee on top of `sender_amount`, since BlindPay's ACH-pull provider charges it back to the payer. The `sender_amount` this endpoint returns already includes that fee, so it's the full amount to show the payer; the pull itself moves `sender_amount` minus the fee.
 
 ```bash [🇺🇸 ACH pull]
 curl https://api.blindpay.com/v1/instances/in_000000000000/payin-quotes \

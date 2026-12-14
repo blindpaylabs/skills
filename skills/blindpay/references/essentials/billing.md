@@ -8,12 +8,7 @@ Production instances are billed under a monthly or annual plan, along with per-r
 
 ## Virtual accounts
 
-Each active virtual account costs **$1.50 per month**. This applies to US virtual accounts; the fee is charged on your invoice at the end of the billing cycle, not when the account is created.
-
-| Account type | Cost |
-| --- | --- |
-| US virtual account | $1.50 / mo per active account |
-| Brazil virtual account | Not yet published |
+Active US virtual accounts carry a monthly fee, charged on your invoice at the end of the billing cycle, not when the account is created.
 
 **Note:**
 
@@ -23,7 +18,7 @@ See [virtual accounts](../virtual-accounts/virtual-accounts.md) for how to creat
 
 **Note:**
 
-A virtual account deposit's BlindPay fee is charged one of two ways: deducted immediately from the deposit, or accrued to your end-of-month invoice instead. Deposits under $100 always accrue to the invoice, so the customer receives the small deposit in full rather than losing part of it to a fee. Instances on a charge-on-invoice billing configuration accrue every deposit's fee this way, regardless of amount. Contact BlindPay to change your instance's billing configuration.
+A virtual account deposit's BlindPay fee is charged one of two ways: deducted immediately from the deposit, or accrued to your end-of-month invoice instead. Deposits under $100.00 always accrue to the invoice, so the customer receives the small deposit in full rather than losing part of it to a fee. Instances on a charge-on-invoice billing configuration accrue every deposit's fee this way, regardless of amount. Contact BlindPay to change your instance's billing configuration.
 
 ## Fee schedule
 
@@ -75,15 +70,15 @@ For payins, payouts, and transfers, `cover_fees` determines who absorbs the fee:
 
 Connecting and checking bank accounts through Plaid has a per-request cost, charged on your invoice at the end of the billing cycle:
 
-| Request | When it happens | Price |
-| --- | --- | --- |
-| Account verification (Plaid Auth) | Once per bank login the customer connects through Plaid, no matter how many accounts they pick | **$1.00** |
-| Ownership check (Plaid Identity Match) | Once per bank account created through [Plaid](../payouts/bank-accounts.md#connect-with-plaid), to confirm the customer owns it | **$1.00** |
-| [Balance check](../payouts/bank-accounts.md#check-the-balance) | Every successful balance request | **$0.05** |
+| Request | When it happens |
+| --- | --- |
+| Account verification (Plaid Auth) | Once per bank login the customer connects through Plaid, no matter how many accounts they pick |
+| Ownership check (Plaid Identity Match) | Once per bank account created through [Plaid](../payouts/bank-accounts.md#connect-with-plaid), to confirm the customer owns it |
+| [Balance check](../payouts/bank-accounts.md#check-the-balance) | Every successful balance request |
 
-For example, a customer who connects one bank login with two accounts costs $3.00: one verification and two ownership checks. Connecting an account that is already connected costs nothing.
+Connecting an account that is already connected costs nothing.
 
-Plaid fees are always charged on top of your monthly minimum: they never count toward it, even when your transactions already cover the whole minimum. For example, with a $5,000 monthly minimum, 10 connected accounts (one login each, $20) and 300 balance checks ($15), the invoice is $5,035, whether your transaction fees for the month were $1,000 or $9,000. Each type appears as its own line on the invoice.
+Plaid fees are always charged on top of your monthly minimum: they never count toward it, even when your transactions already cover the whole minimum. Each type appears as its own line on the invoice.
 
 Failed requests and requests on development instances are never billed. An ownership check is billed even when the account fails it, because the bank still answered.
 

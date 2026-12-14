@@ -332,7 +332,7 @@ Instead of entering ACH details manually, a customer can connect their bank acco
 
 **Warning:**
 
-On production instances, each bank account connected through Plaid is billed on your monthly invoice, on top of your monthly minimum: $1.00 to verify each bank login and $1.00 to check the customer owns each account. Failed requests and development instances are never billed. See [Billing](../essentials/billing.md#plaid-bank-account-fees).
+On production instances, each bank account connected through Plaid is billed on your monthly invoice, on top of your monthly minimum, for verifying the bank login and checking the customer owns the account. Failed requests and development instances are never billed. See [Billing](../essentials/billing.md#plaid-bank-account-fees).
 
 There is a single endpoint. It returns a `url` to a BlindPay hosted page that renders nothing but Plaid Link; render it in an iframe on your own page, or open it in a new tab, and BlindPay does the rest. The `token` in the URL is a signed, short-lived session token that carries everything the page needs; treat the URL as a secret for that customer.
 

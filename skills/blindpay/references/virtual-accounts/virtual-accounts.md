@@ -16,14 +16,14 @@ Each virtual account belongs to one customer and settles to one blockchain walle
 
 ### Available account types
 
-| Type | Payment methods | Countries | SLA | Cost |
-| --- | --- | --- | --- | --- |
-| US (individuals and businesses) | ACH, Wire, SWIFT | US and foreign | 24 hours | $1.50/mo per account |
-| US (businesses, foreign senders) | ACH, RTP, Wire, SWIFT | Foreign only | 3-5 business days | $1.50/mo per account |
-| US (businesses, US senders) | ACH, Wire, SWIFT | US only | 3-5 business days | $1.50/mo per account |
-| Colombia (Bre-B) | Bre-B | Colombia only | Instant | Contact BlindPay |
-| Mexico (SPEI CLABE) | SPEI | Mexico only | Instant | Contact BlindPay |
-| Europe and UK (IBAN) | SEPA (EUR), Faster Payments (GBP) | SEPA zone and UK | Contact BlindPay | Contact BlindPay |
+| Type | Payment methods | Countries | SLA |
+| --- | --- | --- | --- |
+| US (individuals and businesses) | ACH, Wire, SWIFT | US and foreign | 24 hours |
+| US (businesses, foreign senders) | ACH, RTP, Wire, SWIFT | Foreign only | 3-5 business days |
+| US (businesses, US senders) | ACH, Wire, SWIFT | US only | 3-5 business days |
+| Colombia (Bre-B) | Bre-B | Colombia only | Instant |
+| Mexico (SPEI CLABE) | SPEI | Mexico only | Instant |
+| Europe and UK (IBAN) | SEPA (EUR), Faster Payments (GBP) | SEPA zone and UK | Contact BlindPay |
 
 **Note:**
 
@@ -159,7 +159,7 @@ The simulators only work on development instances, and only on virtual accounts 
 
 **Can a virtual account receive international payments?** Yes. US virtual accounts accept ACH, wire, and SWIFT transfers from US and foreign senders, depending on the account type.
 
-**How much does a stablecoin virtual account cost?** US virtual accounts cost $1.50 per month per account. Deposits generate payins; BlindPay fees on deposits below $100.00 are charged on your monthly invoice, and deposits of $100.00 or more are charged at the time of the transaction.
+**How much does a stablecoin virtual account cost?** Deposits generate payins; BlindPay fees on deposits below $100.00 are charged on your monthly invoice, and deposits of $100.00 or more are charged at the time of the transaction.
 
 ## Next
 
