@@ -82,7 +82,7 @@ Save the `id` from the response: this is your partner fee ID (`pf_...`). You can
 
 To make a fee the default for all [virtual account](../virtual-accounts/virtual-accounts.md) deposits, set `virtual_account_set: true` on creation (only one active fee per instance can hold the flag; defaults to `false` when omitted). Send it as an actual boolean, not a string: any non-empty string value, including `"false"`, is coerced to `true`. See [Virtual accounts](#virtual-accounts) below for how defaults and per-account fees interact.
 
-The older single fee fields, `payout_percentage_fee`, `payout_flat_fee`, `payin_percentage_fee` and `payin_flat_fee`, are deprecated but still accepted on create and update. Each one applies to every method on its side, keeping that method's other value and tiers, and methods you send in `payout_method_fees` or `payin_method_fees` take precedence. Responses always use the method fee format.
+The older single fee fields, `payout_percentage_fee`, `payout_flat_fee`, `payin_percentage_fee` and `payin_flat_fee`, are deprecated but still accepted on create and update until January 3, 2027. Each one applies to every method on its side, keeping that method's other value and tiers, and methods you send in `payout_method_fees` or `payin_method_fees` take precedence. Until that date, responses also keep returning the four single fee fields instead of `payout_method_fees` and `payin_method_fees`. When the methods on one side have different fees, each field shows the fee most of them use. On January 3, 2027, the single fee fields stop being accepted and responses switch to the method fee format.
 
 **Warning:**
 
@@ -209,7 +209,7 @@ curl --request DELETE \
 ```
 
 - `GET /partner-fees` returns every configuration for the instance in a single array. There's no pagination.
-- `GET /partner-fees/{id}` and `POST /partner-fees` return only `id`, `instance_id`, `name`, `payout_method_fees`, and `payin_method_fees`. Both fee objects always list every method, with `0` for methods that charge nothing. Only the list endpoint also returns `virtual_account_set`, `created_at`, and `updated_at` for each item. List the fees rather than reading the create or single-get response if you need those.
+- `GET /partner-fees/{id}`, `POST /partner-fees` and `PUT /partner-fees/{id}` return only `id`, `instance_id`, `name`, `payout_percentage_fee`, `payout_flat_fee`, `payin_percentage_fee`, and `payin_flat_fee`. Starting January 3, 2027, they return `payout_method_fees` and `payin_method_fees` in place of the four single fee fields, and both fee objects always list every method, with `0` for methods that charge nothing. Only the list endpoint also returns `virtual_account_set`, `created_at`, and `updated_at` for each item. List the fees rather than reading the create or single-get response if you need those.
 - `DELETE /partner-fees/{id}` always returns `{"success": true}`, even when `id` doesn't exist, belongs to another instance, or was already deleted. The response doesn't tell you whether a row was actually removed.
 
 **Note:**
