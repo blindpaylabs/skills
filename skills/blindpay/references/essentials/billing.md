@@ -89,7 +89,7 @@ Failed requests and requests on development instances are never billed. An owner
 
 ## Partner fees
 
-You can add your own markup on top of BlindPay's fee using partner fees: a percentage or flat amount you configure per payin and per payout. BlindPay collects it from your customers as transactions happen, and releases the accumulated balance to you on the 1st of the following month, net of your own BlindPay invoice for that cycle.
+You can add your own markup on top of BlindPay's fee using partner fees: a percentage and flat amount you configure per payment method, for payins and payouts, with optional different rates for smaller transactions. BlindPay collects it from your customers as transactions happen, and releases the accumulated balance to you on the 1st of the following month, net of your own BlindPay invoice for that cycle.
 
 See [partner fees](partner-fees.md) for how to configure, track, and withdraw partner fee revenue.
 

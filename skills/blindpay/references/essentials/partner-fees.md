@@ -10,7 +10,7 @@ A partner fee is a markup you add on top of transactions processed through Blind
 
 ## Fee types
 
-You can configure two types of fees, set independently for payins and payouts. Transfers take both types per request instead, see [Transfers](#transfers):
+You can configure two types of fees, set per payment method: a payout fee for each bank account type and a payin fee for each payment method, with optional lower or higher rates for smaller transactions. Transfers take both types per request instead, see [Transfers](#transfers):
 
 | Type | Description |
 | --- | --- |
@@ -34,12 +34,13 @@ Partner fees follow a monthly collection and withdrawal cycle:
 
 ### Create a fee configuration
 
-Create a fee configuration for payins, payouts, or both:
+Create a fee configuration with a fee per payment method. `payout_method_fees` is keyed by bank account type (`ach`, `wire`, `pix`, `spei_bitso`, ...) and `payin_method_fees` by payin payment method (`ach`, `wire`, `pix`, `card`, ...). A method left out is charged no partner fee.
 
 | Field | Range | Meaning |
 | --- | --- | --- |
-| `payin_percentage_fee`, `payout_percentage_fee` | 0-9900 | Basis points; `100` means 1%. Capped at 99% of the transaction amount. |
-| `payin_flat_fee`, `payout_flat_fee` | 0-100000 | Minor units (cents); `200` means $2.00. Capped at $1,000.00. |
+| `percentage_fee` | 0-9900 | Basis points; `100` means 1%. Capped at 99% of the transaction amount. |
+| `flat_fee` | 0-100000 | Minor units (cents); `200` means $2.00. Capped at $1,000.00. |
+| `tiers` | up to 5 | Optional amount rules, see [below](#charge-a-different-fee-on-smaller-transactions). |
 
 ```bash [cURL]
 curl --request POST \
@@ -48,20 +49,44 @@ curl --request POST \
   --header 'Content-Type: application/json' \
   --data '{
     "name": "Display Name",
-    "payin_percentage_fee": 100,
-    "payin_flat_fee": 0,
-    "payout_percentage_fee": 0,
-    "payout_flat_fee": 200
+    "payin_method_fees": {
+      "wire": { "percentage_fee": 100, "flat_fee": 0 },
+      "ach": { "percentage_fee": 50, "flat_fee": 25 }
+    },
+    "payout_method_fees": {
+      "ach": { "percentage_fee": 0, "flat_fee": 200 },
+      "pix": { "percentage_fee": 50, "flat_fee": 0 }
+    }
   }'
 ```
+
+### Charge a different fee on smaller transactions
+
+Each method can carry up to 5 `tiers`. A tier applies to transactions whose USD value, before fees, is below its `below_amount` (in cents). When several tiers match, the one with the smallest `below_amount` wins; when none match, the method's base `percentage_fee` and `flat_fee` apply.
+
+For example, to charge 0.50% + $0.10 on ACH payouts but 1% + $0.20 below $100:
+
+```json
+"payout_method_fees": {
+  "ach": {
+    "percentage_fee": 50,
+    "flat_fee": 10,
+    "tiers": [{ "below_amount": 10000, "percentage_fee": 100, "flat_fee": 20 }]
+  }
+}
+```
+
+A $99.99 payout is charged $1.20 and a $100.00 payout is charged $0.60. Amounts in another currency are converted to USD at the quote's rate before the tier is picked: payout quotes requested in the receiver's currency, payin quotes requested in the payer's currency, and non-USD virtual account deposits.
 
 Save the `id` from the response: this is your partner fee ID (`pf_...`). You can also manage fee configurations from the [BlindPay dashboard](https://app.blindpay.com), under the instance's Partner Fees tab. `POST /partner-fees` and `DELETE /partner-fees/{id}` accept an `Idempotency-Key` header to safely retry the request.
 
 To make a fee the default for all [virtual account](../virtual-accounts/virtual-accounts.md) deposits, set `virtual_account_set: true` on creation (only one active fee per instance can hold the flag; defaults to `false` when omitted). Send it as an actual boolean, not a string: any non-empty string value, including `"false"`, is coerced to `true`. See [Virtual accounts](#virtual-accounts) below for how defaults and per-account fees interact.
 
+The older single fee fields, `payout_percentage_fee`, `payout_flat_fee`, `payin_percentage_fee` and `payin_flat_fee`, are deprecated but still accepted on create and update. Each one applies to every method on its side, keeping that method's other value and tiers, and methods you send in `payout_method_fees` or `payin_method_fees` take precedence. Responses always use the method fee format.
+
 **Warning:**
 
-There is no update endpoint. To change a fee's amounts or its `virtual_account_set` flag, delete the existing configuration and create a new one.
+To change a fee's name or method fees, call `PUT /instances/{instance_id}/partner-fees/{id}`: each method you send replaces that method's fee, including its tiers, and methods you leave out keep their fee. To change the `virtual_account_set` flag, delete the existing configuration and create a new one.
 
 ### Pass it in your quote requests
 
@@ -141,7 +166,7 @@ A partner fee (pinned or the instance-wide `virtual_account_set` default) is nev
 
 ## Offramp wallets
 
-Deposits into an [offramp wallet](../payouts/offramp-wallets.md) create payouts automatically, so the fee is pinned to the wallet ahead of time. Pass a `partner_fee_id` when [creating the offramp wallet](../payouts/offramp-wallets.md#create-an-offramp-wallet), or set it later with the update endpoint. Every payout the wallet creates then charges the fee's `payout_percentage_fee` and `payout_flat_fee`.
+Deposits into an [offramp wallet](../payouts/offramp-wallets.md) create payouts automatically, so the fee is pinned to the wallet ahead of time. Pass a `partner_fee_id` when [creating the offramp wallet](../payouts/offramp-wallets.md#create-an-offramp-wallet), or set it later with the update endpoint. Every payout the wallet creates then charges the fee set in `payout_method_fees` for the bank account type it pays out to.
 
 ```bash [cURL]
 curl --request PUT \
@@ -170,13 +195,21 @@ curl --url https://api.blindpay.com/v1/instances/in_000000000000/partner-fees/pf
 ```
 
 ```bash [cURL]
+curl --request PUT \
+  --url https://api.blindpay.com/v1/instances/in_000000000000/partner-fees/pf_000000000000 \
+  --header 'Authorization: Bearer YOUR_API_KEY' \
+  --header 'Content-Type: application/json' \
+  --data '{ "payout_method_fees": { "ach": { "percentage_fee": 75, "flat_fee": 10 } } }'
+```
+
+```bash [cURL]
 curl --request DELETE \
   --url https://api.blindpay.com/v1/instances/in_000000000000/partner-fees/pf_000000000000 \
   --header 'Authorization: Bearer YOUR_API_KEY'
 ```
 
 - `GET /partner-fees` returns every configuration for the instance in a single array. There's no pagination.
-- `GET /partner-fees/{id}` and `POST /partner-fees` return only `id`, `instance_id`, `name`, and the four fee fields. Only the list endpoint also returns `virtual_account_set`, `created_at`, and `updated_at` for each item. List the fees rather than reading the create or single-get response if you need those.
+- `GET /partner-fees/{id}` and `POST /partner-fees` return only `id`, `instance_id`, `name`, `payout_method_fees`, and `payin_method_fees`. Both fee objects always list every method, with `0` for methods that charge nothing. Only the list endpoint also returns `virtual_account_set`, `created_at`, and `updated_at` for each item. List the fees rather than reading the create or single-get response if you need those.
 - `DELETE /partner-fees/{id}` always returns `{"success": true}`, even when `id` doesn't exist, belongs to another instance, or was already deleted. The response doesn't tell you whether a row was actually removed.
 
 **Note:**

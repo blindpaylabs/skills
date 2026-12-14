@@ -102,7 +102,7 @@ curl --request PUT \
 
 Send `"partner_fee_id": null` to remove the fee, or omit the field to leave it unchanged. The fee must belong to the same instance and not be deleted, otherwise the request fails with `partner_fee_not_found`.
 
-Every payout created from a deposit to the wallet then charges the fee's `payout_percentage_fee` and `payout_flat_fee`, reported as `partner_fee` on the payout webhooks. The partner fee counts toward the fees a deposit must cover, so it raises the minimum deposit on networks without a fixed minimum. Wallets without a pinned fee charge no partner fee; there is no instance-wide default for offramp wallets. Deleting a fee configuration removes it from every wallet it is pinned to.
+Every payout created from a deposit to the wallet then charges the fee set in the configuration's `payout_method_fees` for the wallet's bank account type, reported as `partner_fee` on the payout webhooks. The partner fee counts toward the fees a deposit must cover, so it raises the minimum deposit on networks without a fixed minimum. Wallets without a pinned fee charge no partner fee; there is no instance-wide default for offramp wallets. Deleting a fee configuration removes it from every wallet it is pinned to.
 
 ### SEPA bank accounts
 
