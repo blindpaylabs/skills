@@ -50,7 +50,7 @@ const payable = await response.json()
   "instance_id": "in_000000000000",
   "customer_id": "re_000000000000",
   "from": null,
-  "to": { "legal_name": "ACME ENERGIA LTDA", "tax_id": "12.345.678/0001-90" },
+  "to": { "legal_name": "ACME ENERGIA LTDA", "tax_id": "12.345.678/0001-95" },
   "currency": "BRL",
   "line_items": [{ "name": "ACME ENERGIA LTDA", "quantity": 1, "price": 26000 }],
   "note": null,
