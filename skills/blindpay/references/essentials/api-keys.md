@@ -66,6 +66,8 @@ Every key has a `permission`, chosen when you create it:
 | `full_access` | Read and write access to the instance. |
 | `read_only` | Read access to every resource in the instance. It cannot create, update or delete anything. |
 
+Only an instance `owner` or `admin` can create a `full_access` key. A `developer` can create `read_only` keys only: asking for `full_access` fails with `403 AUTH_FORBIDDEN` (`api_key_permission_exceeds_role`).
+
 A key's permission maps to a role in the same role-based access control the dashboard uses for team members, and every endpoint checks it. A `read_only` key can list and fetch resources, request FX rates and export payins and payouts, but any request that changes state (creating quotes, payouts or customers, uploading files, editing webhooks) fails with `403 AUTH_FORBIDDEN`. It also cannot sign blockchain wallet messages, read a webhook endpoint's signing secret, or open the webhook portal, since those produce signatures or return credentials. Use read-only keys for reporting, reconciliation and dashboards that never move money.
 
 ## Related
