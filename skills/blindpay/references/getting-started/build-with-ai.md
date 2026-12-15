@@ -88,6 +88,47 @@ args = ["-y", "@blindpay/mcp"]
 env = { BLINDPAY_API_KEY = "YOUR_API_KEY", BLINDPAY_INSTANCE_ID = "in_000000000000" }
 ```
 
+```bash [Gemini CLI]
+gemini mcp add blindpay \
+  -e BLINDPAY_API_KEY=YOUR_API_KEY \
+  -e BLINDPAY_INSTANCE_ID=in_000000000000 \
+  npx -y @blindpay/mcp
+```
+
+```json [~/.config/muse/settings.json]
+{
+  "schema_version": 1,
+  "mcp_servers": {
+    "blindpay": {
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@blindpay/mcp"],
+      "env": {
+        "BLINDPAY_API_KEY": "YOUR_API_KEY",
+        "BLINDPAY_INSTANCE_ID": "in_000000000000"
+      }
+    }
+  }
+}
+```
+
+```json [~/.copilot/mcp-config.json]
+{
+  "mcpServers": {
+    "blindpay": {
+      "type": "local",
+      "command": "npx",
+      "args": ["-y", "@blindpay/mcp"],
+      "env": {
+        "BLINDPAY_API_KEY": "YOUR_API_KEY",
+        "BLINDPAY_INSTANCE_ID": "in_000000000000"
+      },
+      "tools": ["*"]
+    }
+  }
+}
+```
+
 For Claude Code or another JSON-configured MCP host, add it directly to `.mcp.json` in your project:
 
 ```json [.mcp.json]
@@ -152,6 +193,9 @@ Money-movement tools should require explicit confirmation before executing. Ever
 | Claude Code | `claude mcp add` or `.mcp.json` | Run `claude mcp add --transport http blindpay https://mcp.blindpay.com/mcp`, or add the server to `.mcp.json`, and load Agent Skills for full scaffolding. |
 | Cursor | `.cursor/mcp.json` | Add `{ "url": "https://mcp.blindpay.com/mcp", "auth": { "CLIENT_ID": "4c2rAa08DqbVvnon", "scopes": ["profile", "email", "offline_access"] } }` as the `blindpay` server, restart Cursor, then enable it in Settings -> MCP and sign in. |
 | Grok | grok.com/connectors or `~/.grok/config.toml` | In Grok, add a custom connector with `https://mcp.blindpay.com/mcp` and sign in with your BlindPay account. In Grok Build, declare the server in `~/.grok/config.toml`. See [Grok + BlindPay](../integrations/grok.md). |
+| Muse Code | `~/.config/muse/settings.json` | Declare the local server under `mcp_servers` with the `stdio` transport, then load Agent Skills. See [Muse Code + BlindPay](../integrations/muse-code.md). |
+| Gemini CLI | `gemini mcp add` | Run `gemini mcp add` with the local server and your API key, then load Agent Skills. See [Gemini CLI + BlindPay](../integrations/gemini-cli.md). |
+| GitHub Copilot CLI | `~/.copilot/mcp-config.json` | Add the local server as a `local` entry under `mcpServers`, then load Agent Skills. See [GitHub Copilot CLI + BlindPay](../integrations/copilot-cli.md). |
 | Windsurf | MCP settings | Add `https://mcp.blindpay.com/mcp` as a remote server in Windsurf's MCP configuration. |
 | Lovable | Copy-paste prompt + REST API | No MCP host. Paste a prompt describing the backend function and add `BLINDPAY_API_KEY` / `BLINDPAY_INSTANCE_ID` as secrets. |
 | v0 | Copy-paste prompt + REST API | Paste a prompt describing a Next.js route handler; add credentials as Vercel environment variables. |
