@@ -1,10 +1,10 @@
 # Payables
 
-Register a bill, an invoice, a boleto, or a PIX code, then pay it with the standard payout flow.
+Register a bill, an invoice, a boleto, a PIX code or a Bre-B QR code, then pay it with the standard payout flow.
 
 Source: https://blindpay.com/docs/payables
 
-A payable is a bill you register: an invoice, a boleto, or a PIX code. Once it exists, you pay it exactly like any other payout: quote it, then execute the payout.
+A payable is a bill you register: an invoice, a boleto, a PIX code or a Colombian Bre-B QR code. Once it exists, you pay it exactly like any other payout: quote it, then execute the payout.
 
 That is what separates a payable from a bank account payout. A bank account payout has no amount until you quote it, because you decide who gets paid and how much. A payable's amount instead comes from what you registered (line items, taxes, discount), or, for a boleto, from what the rail resolves at quote time.
 
@@ -19,19 +19,21 @@ A payable needs exactly one destination:
 | Boleto | `boleto_barcode`: 47-digit linha digitável or 44-digit barcode not starting with 8 | Yes |
 | Utility / tax bill (arrecadação) | `boleto_barcode`: 48-digit linha digitável or 44-digit barcode starting with 8 | Yes |
 | PIX code | `pix_qrcode`: EMV copia e cola payload | Yes |
+| Bre-B QR code (Colombia) | `bre_b_qrcode`: the scanned EMVCo payload, static QR codes only | Yes |
 | US bank account (invoice) | `bank_account`: the same object `POST /customers/{customer_id}/bank-accounts` takes, `type` `ach` or `wire` | Yes |
 
 Utility and tax bills go in the same `boleto_barcode` field; the kind of bill is detected from the code itself and confirmed at registration. Unlike a boleto, an arrecadação code carries its amount in the barcode (it never accrues interest between quote and payment) and has no due date or registered payer.
 
 On top of a destination, a payable can carry a full invoice shape: `from`/`to` parties (`legal_name`, address fields, `tax_id`), `line_items` (`name`, `quantity`, `price`), a `note`, `discount`, and `taxes`. Invoices increasingly look like this: a line-itemized bill with a boleto or PIX code attached, not just a bare code.
 
-Code payables (boleto, arrecadação, PIX) must be in `BRL`. Invoice payables paid to a bank account must be in `USD`. EVM networks only, for now.
+Code payables (boleto, arrecadação, PIX) must be in `BRL`. Bre-B QR payables must be in `COP`. Invoice payables paid to a bank account must be in `USD`. EVM networks only, for now.
 
 ## Register a payable
 
-Registration is one `POST /instances/{instance_id}/payables` call whatever the destination. The two shapes have their own pages:
+Registration is one `POST /instances/{instance_id}/payables` call whatever the destination. Each kind has its own page:
 
 - [Boleto and PIX payables](payable-boleto-pix.md): send the code, the rail resolves the rest.
+- [Bre-B QR payables](https://blindpay.com/docs/payable-bre-b): send the scanned Colombian QR, we read the merchant key and amount.
 - [Invoice payables](payable-invoice.md): send the vendor's bank details and line items, optionally prefilled by reading the PDF with AI.
 
 Both can [attach the original document](payable-invoice.md#attach-the-document).
@@ -169,6 +171,7 @@ The payout emits its normal `payout.new`/`payout.update`/`payout.complete` event
 ## Related
 
 - [Boleto and PIX payables](payable-boleto-pix.md): register a bill from its code
+- [Bre-B QR payables](https://blindpay.com/docs/payable-bre-b): send the scanned Colombian QR, we read the merchant key and amount.
 - [Invoice payables](payable-invoice.md): register a bill paid to a US bank account
 - [Payouts](../payouts/payouts.md): the flow that actually pays a payable
 

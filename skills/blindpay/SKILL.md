@@ -187,7 +187,7 @@ Five `kyc_status` values gate what a customer can do: `verifying`, `approved`, `
 
 ### Payables (paying a registered bill)
 
-- [Payables](references/payables/payables.md) - Register a bill, an invoice, a boleto, or a PIX code, then pay it with the standard payout flow.
+- [Payables](references/payables/payables.md) - Register a bill, an invoice, a boleto, a PIX code or a Bre-B QR code, then pay it with the standard payout flow.
 - [Boleto and PIX payables](references/payables/payable-boleto-pix.md) - Register a boleto, a utility or tax bill, or a PIX code as a payable, then pay it with the standard payout flow.
 - [Invoice payables](references/payables/payable-invoice.md) - Register a supplier invoice paid to a US bank account over ACH or wire, optionally prefilled by reading the PDF with AI.
 - [Payable with managed wallet](references/payables/payable-managed-wallet.md) - Register a bill your customer owes, then pay it from a BlindPay-custodied wallet, with no on-chain approval and no wallet prompt.
