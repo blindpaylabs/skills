@@ -128,8 +128,7 @@ curl --request POST \
     "name": "John personal wallet",
     "network": "polygon",
     "is_account_abstraction": true,
-    "address": "0x...",
-    "is_self_custody": true
+    "address": "0x..."
   }'
 ```
 
@@ -137,23 +136,7 @@ Each network validates the address format server-side (for example Stellar addre
 
 ## Self-custody (Brazilian customers)
 
-Brazil's Central Bank Resolution 588 requires BlindPay to report transfers of US$10,000 or more to or from self-custodied wallets. When the customer's `country` is `BR`, every new wallet must say whether the customer holds its private keys:
-
-- Send `is_self_custody: true` or `false` on create. From October 10, 2026, omitting it for a Brazilian customer returns `400` with `self_custody_required`.
-- For customers in other countries the field is optional.
-- The answer is saved once and cannot be changed.
-
-Wallets added before this rule have `is_self_custody: null`. Set them once with `PATCH`:
-
-```bash [cURL]
-curl --request PATCH \
-  --url https://api.blindpay.com/v1/instances/in_000000000000/customers/re_000000000000/blockchain-wallets/bw_000000000000 \
-  --header 'Authorization: Bearer YOUR_API_KEY' \
-  --header 'Content-Type: application/json' \
-  --data '{ "is_self_custody": true }'
-```
-
-A second `PATCH` on the same wallet returns `409` with `self_custody_already_set`. Contact support if an answer was saved by mistake.
+The separate self-custody question is retired: whether a wallet is self-custodied is now its [ownership declaration](#wallet-ownership-brazilian-rails), `owner_type: self_custody`. `is_self_custody` is deprecated: `true` without `owner_type` still declares `owner_type: self_custody`, `false` is ignored, and responses derive it from `owner_type`. Adding a wallet for a Brazilian customer no longer requires it. See [Self-custody wallets](../kb/self-custody-wallets.md).
 
 ## Wallet ownership (Brazilian rails)
 
@@ -208,7 +191,7 @@ Until then these requests keep working as before. Payouts and payins on every ot
 | `is_account_abstraction` | Whether the wallet was registered by direct address (`true`) or signed message (`false`) |
 | `address` | The wallet address, lower-cased for EVM networks |
 | `signature_tx_hash` | The signature used to derive `address`, present only when the wallet was registered via the signed-message flow (`is_account_abstraction: false`) |
-| `is_self_custody` | Whether the customer holds the wallet's private keys. `null` until it is answered; see [Self-custody](#self-custody-brazilian-customers) |
+| `is_self_custody` | Deprecated. `true` when `owner_type` is `self_custody`, `false` for other owner types, `null` until ownership is declared; see [Self-custody](#self-custody-brazilian-customers) |
 | `owner_type`, `payin_purpose`, `payout_purpose`, `psav`, `exchange_name`, `country`, `holder_type`, `holder_relationship` | Wallet ownership; see [Wallet ownership](#wallet-ownership-brazilian-rails). `null` until declared |
 
 ## List and retrieve wallets

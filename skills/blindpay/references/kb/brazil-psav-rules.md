@@ -33,7 +33,6 @@ Transfers to or from self-custodied wallets have their own reporting rules. See 
 | Date | What happens |
 | --- | --- |
 | February 2, 2026 | Central Bank of Brazil PSAV rules in force |
-| October 10, 2026 | External wallets of Brazilian customers must say whether they are self-custodied (`is_self_custody`) |
 | December 15, 2026 | Wallet ownership and purpose fields available in the API and the dashboard. Nothing required yet |
 | December 18, 2026 | New Brazilian customers must send the [onboarding fields](brazil-onboarding-requirements.md#onboarding-flow-updates) on create |
 | December 25, 2026, 00:00 São Paulo time | PIX, TED and boleto payments check the wallet |
@@ -193,7 +192,7 @@ Yes. Register it for the customer and declare it as `third_party`, with the hold
 
 ### Can I change a declaration later?
 
-Yes, with `PATCH` on the blockchain wallet, or in the wallet's side pane in the dashboard. The merged result must be complete for its `owner_type`. If the wallet already answered the self-custody question differently, the request returns `409 self_custody_already_set`. Contact support to fix it.
+Yes, with `PATCH` on the blockchain wallet, or in the wallet's side pane in the dashboard. The merged result must be complete for its `owner_type`.
 
 ### Do I need to declare wallets used only on other rails?
 

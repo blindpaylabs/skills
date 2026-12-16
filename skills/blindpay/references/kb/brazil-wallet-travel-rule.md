@@ -69,7 +69,7 @@ A declaration is complete when every field its `owner_type` needs is present **a
 
 Every declaration also needs `payin_purpose` and `payout_purpose`. See [Wallet ownership](../payins/blockchain-wallets.md#wallet-ownership-brazilian-rails) for every field and value.
 
-Declaring `owner_type` also answers the self-custody question of [Resolution 588](self-custody-wallets.md): `is_self_custody` becomes `true` for `self_custody` and `false` for the other types. If the wallet already has a different self-custody answer, the request returns `409 self_custody_already_set`.
+`owner_type: self_custody` replaces the retired self-custody question ([Self-custody wallets](self-custody-wallets.md)). The deprecated `is_self_custody` field in responses follows `owner_type`.
 
 ## What you need to do
 
