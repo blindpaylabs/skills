@@ -56,7 +56,7 @@ const payableResponse = await fetch(
 const payable = await payableResponse.json()
 ```
 
-The payable is created in `draft`. Registering the same code twice while a live payable exists fails with `duplicate_payable`; to retry a failed attempt, quote the same payable again (it returns to `draft`), and a deleted draft frees the code for re-registration.
+The payable is created in `draft`. Registering the same code twice while a live payable exists fails with `duplicate_payable`; to retry a failed attempt, quote the same payable again (it returns to `draft`), a deleted draft frees the code for re-registration, and so does a paid boleto (credit card bills reuse the same barcode every month).
 
 ### Quote against the managed wallet
 

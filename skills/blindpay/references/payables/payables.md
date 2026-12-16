@@ -113,7 +113,7 @@ The attempt's own lifecycle (compliance hold, release, failure reason, refund) l
 
 ## Dedupe
 
-Registering the same `boleto_barcode` or `pix_qrcode` twice for the same instance is rejected with `duplicate_payable`: each code has exactly one payable. If a payment attempt fails or is refunded, do not register the code again. Quote the same payable again and pay it. The exception is a PIX code without an embedded amount: a printed merchant QR is paid many times by many people, so each registration with its own `line_items` is a new payable and the code can be registered again at any time.
+Registering the same `boleto_barcode` or `pix_qrcode` twice for the same instance is rejected with `duplicate_payable`: each code has exactly one payable. If a payment attempt fails or is refunded, do not register the code again. Quote the same payable again and pay it. The exception is a PIX code without an embedded amount: a printed merchant QR is paid many times by many people, so each registration with its own `line_items` is a new payable and the code can be registered again at any time. A boleto barcode is free again once its payable is `completed`: some issuers, like credit card bills, reuse the same barcode every month with a new amount, so register it again for the new bill.
 
 ## How to pay one
 
