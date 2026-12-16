@@ -210,6 +210,8 @@ Five `kyc_status` values gate what a customer can do: `verifying`, `approved`, `
 ### Knowledge base (compliance, coverage, operations)
 
 - [Brazil onboarding requirements](references/kb/brazil-onboarding-requirements.md) - Restricted activities and KYC and KYB requirements for Brazilian nationals (CPF) and businesses incorporated in Brazil (CNPJ) under Central Bank of Brazil Resolutions No. 520/2025 and No. 521/2025.
+- [Brazilian PSAV rules (PIX, TED and boleto)](references/kb/brazil-psav-rules.md) - Everything BlindPay checks on Brazilian rails under the Central Bank of Brazil rules for virtual asset service providers (PSAVs): KYC and KYB, wallets, flow of funds, what changes on December 25, 2026, and a FAQ.
+- [Wallet ownership for PIX and TED (Brazil)](references/kb/brazil-wallet-travel-rule.md) - The Brazilian Travel Rule requires declaring who owns each external wallet used on PIX or TED. What changes on December 25, 2026, who is affected, and how to do it in the dashboard or the API.
 - [Cut-off times](references/kb/cut-off-times.md) - ACH, wire, and SWIFT cut-offs and settlement, instant rails, quote expiry windows, onboarding SLAs, and refund timing.
 - [Information requests](references/kb/information-requests.md) - A Request for Information (RFI) is how BlindPay compliance asks for missing KYC or KYB details before a customer can be approved.
 - [Instance requests](references/kb/instance-requests.md) - How BlindPay compliance asks your team for additional information about your own account, and how to respond before the 27-day window closes.

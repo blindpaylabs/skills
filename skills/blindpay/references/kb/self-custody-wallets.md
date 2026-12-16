@@ -41,10 +41,12 @@ If you're unsure, ask the customer: "Can a third party move funds out of this wa
 ### In the dashboard
 
 1. Open **Customers**, pick a Brazilian customer, then open **External Wallets**.
-2. **New wallet:** the **Add External Wallet** form asks "Is this a self-custody wallet?". Choose **Yes** or **No**, then add the wallet.
-3. **Existing wallet:** wallets without an answer show a yellow alert, **Self-custody not set**. Click it, choose **Yes** or **No**, and click **Save**.
+2. **New wallet:** click **Add wallet**. The form asks "Is this a self-custody wallet?". Choose **Yes** or **No**, then add the wallet.
+3. **Existing wallet:** click a wallet without an answer in the table. The side pane asks "Is this a self-custody wallet?". Choose **Yes** or **No**, and click **Save answer**.
 
 Wallets answered **Yes** show a **Self-custody** badge.
+
+Wallets used for PIX or TED also need an ownership declaration from December 25, 2026, which answers this question too. See [Wallet ownership for PIX and TED](brazil-wallet-travel-rule.md).
 
 ### With the API
 

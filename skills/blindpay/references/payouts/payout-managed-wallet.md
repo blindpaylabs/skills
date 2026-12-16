@@ -8,6 +8,10 @@ This is the simplest way to fund a [payout](payouts.md): pull the stablecoins fr
 
 If the funds live in a wallet you or your customer controls instead, see the blockchain wallet tutorials: [EVM](payout-evm.md), [Stellar](payout-stellar.md), or [Solana](payout-solana.md).
 
+**Note:**
+
+PIX, TED and boleto need the managed wallet's `payin_purpose` and `payout_purpose` from December 25, 2026. See [Wallet ownership for PIX and TED](../kb/brazil-wallet-travel-rule.md#managed-wallets).
+
 ## Prerequisites
 
 **Before you start:**

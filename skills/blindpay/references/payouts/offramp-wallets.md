@@ -37,6 +37,10 @@ If the destination bank account is `type: "sepa"`, only a subset of these networ
 
 An offramp wallet is created on an existing bank account, which becomes its payout destination. Once created, it has a deposit address on the network you chose; anything sent to that address is converted and paid out automatically.
 
+**Note:**
+
+Offramp wallets on PIX and TED bank accounts need a `payout_purpose` from December 25, 2026. See [Wallet ownership for PIX and TED](../kb/brazil-wallet-travel-rule.md#offramp-wallets).
+
 ### Prerequisites
 
 **Before you start:**

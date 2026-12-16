@@ -27,6 +27,10 @@ You also need:
 3. [A wallet funded with testnet ether](https://www.alchemy.com/faucets/base-sepolia) to pay gas
 4. [The private key, or any way to instantiate the wallet with ethers.js](https://docs.ethers.org/v6/api/wallet/#BaseWallet_new)
 
+**Note:**
+
+Paying out to a PIX or TED bank account? From December 25, 2026, the sending wallet must be registered as a [blockchain wallet](../payins/blockchain-wallets.md) of the same customer with its ownership declared, or be a BlindPay managed wallet. See [Wallet ownership for PIX and TED](../kb/brazil-wallet-travel-rule.md).
+
 ### Create a quote and approve the tokens
 
 The ERC-20 token contract address, ABI, and BlindPay's contract address are all returned in the [payout quote](payout-quotes.md) response, so quote and approval fit naturally in one script. This example uses an [Express](https://expressjs.com/en/starter/hello-world.html) server and [ethers.js](https://docs.ethers.org/v6/). Make sure [Node.js](https://nodejs.org/en/download/) is installed.

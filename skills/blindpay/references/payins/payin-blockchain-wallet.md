@@ -25,6 +25,10 @@ You also need:
 
 BlindPay cannot recover stablecoins delivered to a wrong address. Double-check the wallet's `address` and `network` when registering it.
 
+**Note:**
+
+PIX payins to a blockchain wallet need the wallet's ownership declared from December 25, 2026. See [Wallet ownership for PIX and TED](../kb/brazil-wallet-travel-rule.md).
+
 ### Create a payin quote
 
 Pass `blockchain_wallet_id` to target the customer's wallet; BlindPay detects the delivery network from the wallet record, so you never pass a network on a payin quote. This example quotes an ACH payin with the sender covering the fee, so `request_amount` is the amount the sender sends.

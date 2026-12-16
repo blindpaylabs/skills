@@ -8,6 +8,10 @@ Source: https://blindpay.com/docs/wallets
 
 A managed wallet (`bl_...`) is a balance BlindPay creates and manages for a customer. You interact with it in three ways: create it once, check its balance, and reference it on payins and payouts. The settlement machinery behind it is BlindPay's problem, not yours.
 
+**Note:**
+
+PIX, TED and boleto need the managed wallet's `payin_purpose` and `payout_purpose` from December 25, 2026. See [Wallet ownership for PIX and TED](../kb/brazil-wallet-travel-rule.md#managed-wallets).
+
 **Warning:**
 
 Managed wallets are in beta.

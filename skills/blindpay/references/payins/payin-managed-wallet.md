@@ -8,6 +8,10 @@ This is the simplest way to receive a [payin](payins.md): the sender pays fiat, 
 
 If the stablecoins should be delivered to a wallet the customer controls instead, see [Payin with blockchain wallet](payin-blockchain-wallet.md).
 
+**Note:**
+
+PIX, TED and boleto need the managed wallet's `payin_purpose` and `payout_purpose` from December 25, 2026. See [Wallet ownership for PIX and TED](../kb/brazil-wallet-travel-rule.md#managed-wallets).
+
 ## Prerequisites
 
 **Before you start:**

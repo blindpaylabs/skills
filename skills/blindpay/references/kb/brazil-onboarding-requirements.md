@@ -198,4 +198,4 @@ Questions about a specific rejection? Reach our team at [compliance@blindpay.com
 
 ## Related
 
-- [Prohibited activities](prohibited-activities.md) · [KYC requirements](kyc.md) · [KYB documents](kyb-documents.md) · [Source of funds](source-of-funds.md) · [Rejection reasons](rejection-reasons.md)
+- [Brazilian PSAV rules](brazil-psav-rules.md) · [Prohibited activities](prohibited-activities.md) · [KYC requirements](kyc.md) · [KYB documents](kyb-documents.md) · [Source of funds](source-of-funds.md) · [Rejection reasons](rejection-reasons.md)

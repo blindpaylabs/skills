@@ -8,6 +8,10 @@ Boleto, arrecadação (utility and tax bills) and PIX payables are registered fr
 
 **Remember:** replace `YOUR_API_KEY` with your API key, `in_000000000000` with your instance ID, `re_000000000000` with your customer ID.
 
+**Note:**
+
+From December 25, 2026, paying a boleto or PIX payable from an external wallet requires that wallet to be registered for the customer with its ownership declared. See [Wallet ownership for PIX and TED](../kb/brazil-wallet-travel-rule.md).
+
 ## Boleto
 
 ```bash [cURL]

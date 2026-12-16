@@ -155,6 +155,49 @@ curl --request PATCH \
 
 A second `PATCH` on the same wallet returns `409` with `self_custody_already_set`. Contact support if an answer was saved by mistake.
 
+## Wallet ownership (Brazilian rails)
+
+The Brazilian Travel Rule (Central Bank of Brazil) requires BlindPay to know who owns every wallet that funds or receives a Brazilian payment. Declare it only on wallets used for PIX or TED payins and payouts: wallets used only on other rails (for example USD) do not need it, whatever the customer's country. The [wallet ownership guide](../kb/brazil-wallet-travel-rule.md) covers the timeline, the dashboard and the errors.
+
+| Field | When | Values |
+| --- | --- | --- |
+| `owner_type` | Always | `self_custody`, `brazilian_psav`, `international_exchange`, `third_party` |
+| `payin_purpose` | Always | Purpose of payins sent to this wallet, for example `business_services` |
+| `payout_purpose` | Always | Purpose of payouts funded from this wallet |
+| `psav` | `owner_type` is `brazilian_psav` | The 8-digit CNPJ root of the PSAV as listed by the Central Bank, or `other`. Get the list from [`GET /v1/available/brazilian-psavs`](https://api.blindpay.com/reference#tag/available) |
+| `exchange_name` | `owner_type` is `international_exchange`, or `psav` is `other` | The exchange name |
+| `country` | `owner_type` is `international_exchange` or `third_party` | ISO 3166-1 alpha-2 country where the exchange account is held, or where the third-party holder lives or is incorporated |
+| `holder_type` | `owner_type` is `third_party` | `individual` or `business` |
+| `holder_relationship` | `owner_type` is `third_party` | `same_economic_group` or `other` |
+
+Purpose values: `purchase_or_sale_of_goods`, `import_of_goods`, `export_of_goods`, `business_services`, `computer_and_information_services`, `software_licensing`, `financial_services`, `business_consulting`, `advertising_and_marketing`, `commercial_commissions`, `other_technical_or_professional_services`, `other_services`, `international_travel`, `transfer_between_own_accounts`, `salary_or_payroll`, `family_maintenance`, `donation_or_transfer_without_consideration`, `reimbursement_within_same_economic_group`, `other_current_transfers`, `investment_in_virtual_assets`, `gaming_and_betting`, `other`.
+
+Send the fields when creating a wallet (all of them that apply to the `owner_type`), or update an existing wallet with `PATCH`. `PATCH` is a partial update: send only the fields that change, and BlindPay merges them with the saved answer. The merged answer must still be complete for its `owner_type`, otherwise the request returns `400` listing the missing fields. Changing `owner_type` keeps the purposes but starts the other fields over, so send the ones the new `owner_type` needs; fields that do not apply are cleared, and `is_self_custody` always follows `owner_type` (`true` only for `self_custody`).
+
+```bash [cURL]
+curl --request PATCH \
+  --url https://api.blindpay.com/v1/instances/in_000000000000/customers/re_000000000000/blockchain-wallets/bw_000000000000 \
+  --header 'Authorization: Bearer YOUR_API_KEY' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "owner_type": "third_party",
+    "payin_purpose": "business_services",
+    "payout_purpose": "purchase_or_sale_of_goods",
+    "country": "US",
+    "holder_type": "business",
+    "holder_relationship": "same_economic_group"
+  }'
+```
+
+A declaration counts as complete only when every field its `owner_type` needs is present and valid (allowed values, a PSAV from the Central Bank list, an ISO country). Wallets without `owner_type`, including those with only `is_self_custody`, have no declaration.
+
+From December 25, 2026 (São Paulo time), and only on PIX and TED:
+
+- A payout to a PIX or TED bank account (or a Brazilian payable) must be sent from a BlindPay-managed wallet, or from a blockchain wallet registered for that customer on the same network with a complete declaration. Otherwise it returns `400` with `sender_wallet_not_registered` or `sender_wallet_owner_info_missing`.
+- A PIX payin quote to a blockchain wallet without a complete declaration returns `400` with `payin_wallet_owner_info_missing`.
+
+Until then these requests keep working as before. Payouts and payins on every other rail never check wallet ownership.
+
 ## Response fields
 
 | Field | Description |
@@ -166,6 +209,7 @@ A second `PATCH` on the same wallet returns `409` with `self_custody_already_set
 | `address` | The wallet address, lower-cased for EVM networks |
 | `signature_tx_hash` | The signature used to derive `address`, present only when the wallet was registered via the signed-message flow (`is_account_abstraction: false`) |
 | `is_self_custody` | Whether the customer holds the wallet's private keys. `null` until it is answered; see [Self-custody](#self-custody-brazilian-customers) |
+| `owner_type`, `payin_purpose`, `payout_purpose`, `psav`, `exchange_name`, `country`, `holder_type`, `holder_relationship` | Wallet ownership; see [Wallet ownership](#wallet-ownership-brazilian-rails). `null` until declared |
 
 ## List and retrieve wallets
 

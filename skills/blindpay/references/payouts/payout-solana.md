@@ -24,6 +24,10 @@ You also need a [customer](../essentials/customers.md) with `kyc_status: "approv
 
 **Remember:** replace `YOUR_API_KEY` with your API key, `in_000000000000` with your instance ID, `re_000000000000` with your customer ID, `ba_000000000000` with your bank account ID.
 
+**Note:**
+
+Paying out to a PIX or TED bank account? From December 25, 2026, the sending wallet must be registered as a [blockchain wallet](../payins/blockchain-wallets.md) of the same customer with its ownership declared, or be a BlindPay managed wallet. See [Wallet ownership for PIX and TED](../kb/brazil-wallet-travel-rule.md).
+
 ### Prepare the delegation transaction
 
 ```bash [cURL]
