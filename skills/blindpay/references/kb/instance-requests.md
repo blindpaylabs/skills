@@ -69,7 +69,7 @@ curl --request GET \
   --header 'Authorization: Bearer YOUR_API_KEY'
 ```
 
-Returns the open (pending) RFI, or `null` if none is open.
+Returns the open (pending) RFI, or `null` if none is open. Any API key can fetch it; submitting an answer needs a `full_access` key.
 
 ```bash [cURL]
 curl --request POST \

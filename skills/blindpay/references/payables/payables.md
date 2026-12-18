@@ -45,7 +45,7 @@ curl --url 'https://api.blindpay.com/v1/instances/in_000000000000/payables?statu
   --header 'Authorization: Bearer YOUR_API_KEY'
 ```
 
-Filter by `status` or `customer_id`. Pass `limit`, `starting_after`, or `ending_before` for cursor pagination; omit them and you get the full array back instead of a paginated envelope.
+Filter by `status`, `customer_id`, `customer_name`, `beneficiary_name` or `type` (`boleto`, `pix_code` or `invoice`). Pass `limit`, `starting_after`, or `ending_before` for cursor pagination; omit them and you get the full array back instead of a paginated envelope.
 
 ## Retrieve a payable
 
@@ -82,7 +82,7 @@ Quoting a boleto can also update the payable itself, not just price it: `due_dat
 
 Boletos also only clear on Brazilian banking days, 06:30 through 18:30 BRT; above R$250,000.00 the same-day window closes at 14:30 BRT instead. Quoting after the close (18:30 BRT, or 14:30 BRT above R$250,000.00) or on a closure defers execution to the next banking day; quoting before 06:30 BRT on a banking day executes at the open. If that deferral would push execution past the boleto's `due_date`, the quote is rejected with `payable_boleto_would_be_overdue`.
 
-PIX and invoice-with-bank-details payables use the declared `amount` as-is; there is no rail-side recalculation for those. A fixed-amount PIX code sets that amount at registration; a PIX code without an embedded amount takes the `line_items` you send and pays exactly that value.
+PIX and invoice-with-bank-details payables use the declared `amount` as-is; there is no rail-side recalculation for those. A fixed-amount PIX code sets that amount at registration; a PIX code without an embedded amount takes the `line_items` you send and pays exactly that value. A PIX code that was already paid or has expired fails at quote time with `payable_already_paid_or_expired`.
 
 ### Minimum
 
@@ -90,7 +90,7 @@ A payable is held to the same minimum as a payout: the bill must be worth at lea
 
 The quote enforces the same floor against the rate and fees of the moment, so a bill sitting a few cents above it can still be rejected later if the rate moves.
 
-Quoting a payable also counts against the customer's daily and monthly payout volume limits, the same running total described in [Limit increase](../essentials/limit-increase.md) that bank-account payouts share. A payable quote that would exceed either one fails with `LIMITS_VOLUME_EXCEEDED`.
+Quoting a payable also counts against the customer's daily and monthly payout volume limits, the same running total described in [Limit increase](../essentials/limit-increase.md) that bank-account payouts share. A payable quote that would exceed either one fails with `LIMITS_VOLUME_EXCEEDED`, and one above the customer's per-transaction limit fails with `LIMITS_AMOUNT_OUT_OF_RANGE`.
 
 ## Status lifecycle
 

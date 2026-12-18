@@ -116,6 +116,8 @@ curl --request POST \
 }'
 ```
 
+The request also accepts an optional `partner_fee_id` (`pf_...`); see [partner fees](../essentials/partner-fees.md).
+
 ## Webhooks
 
 | Event | Fires when |

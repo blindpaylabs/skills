@@ -216,6 +216,8 @@ Response:
 { "success": true }
 ```
 
+When there is nothing to answer, the call still returns `200`, with `{ "success": false, "reason": "no_pending_rfi" }` if the customer has no pending RFI, or `"reason": "already_resolved"` if it was resolved while you were submitting. Read the RFI again with the `GET` endpoint instead of retrying.
+
 ### Validation
 
 The body is validated dynamically against the stored `request.fields[]`:
@@ -223,6 +225,7 @@ The body is validated dynamically against the stored `request.fields[]`:
 - `required` fields must be present and non-empty
 - `regex` is applied to the value as a `RegExp` test
 - `multiple: true` requires a `string[]` of URLs (max 20)
+- Text answers can be up to 20,000 characters
 - Unknown keys (not declared in the request) are rejected
 
 A validation failure returns `400` with details about the offending key.

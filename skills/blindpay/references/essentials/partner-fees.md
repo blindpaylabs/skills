@@ -90,7 +90,7 @@ To change a fee's name or method fees, call `PUT /instances/{instance_id}/partne
 
 ### Pass it in your quote requests
 
-Reference the `partner_fee_id` in a payin quote, payout quote, or transfer quote to apply that fee to the transaction.
+Reference the `partner_fee_id` in a payin quote or payout quote to apply that fee to the transaction. A transfer quote takes its fee per request through `partner_percentage_fee` and `partner_flat_fee`; see [Transfer quotes](../wallets/transfer-quotes.md#partner-fees).
 
 ```bash [cURL]
 curl --request POST \

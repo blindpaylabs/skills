@@ -12,7 +12,7 @@ This guide is for teams using Dynamic (docs.dynamic.xyz) as their wallet layer w
 | --- | --- |
 | Payee / end user | Customer (`re_`), onboarded through KYC or KYB |
 | Payout destination (bank details on file) | Bank account (`ba_`) on the relevant rail |
-| Dynamic embedded or server wallet that sends the crypto leg | Registered blockchain wallet (`bw_`), used as `sender_wallet_address` on a payout |
+| Dynamic embedded or server wallet that sends the crypto leg | Registered blockchain wallet (`bw_`), whose address is the `sender_wallet_address` on a payout |
 | Funding integration or manual offramp flow | Quote (`qu_`) followed by payout (`po_`) |
 | Funding completion webhook or polling | Svix-signed webhooks (`payout.new`, `payout.update`, `payout.complete`) |
 

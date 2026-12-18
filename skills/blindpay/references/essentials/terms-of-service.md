@@ -4,7 +4,7 @@ A legal agreement your customers must accept before you create them and start KY
 
 Source: https://blindpay.com/docs/learn/terms-of-service
 
-BlindPay's terms of service is a legal agreement your customers must accept before you can create them. Acceptance is required for regulatory compliance and lets BlindPay provide services such as issuing blockchain wallets and virtual accounts on their behalf. The terms can only be accepted by a user on the client side at `https://app.blindpay.com`; requests from servers are ignored.
+BlindPay's terms of service is a legal agreement your customers must accept before you can create them. Acceptance is required for regulatory compliance and lets BlindPay provide services such as issuing blockchain wallets and virtual accounts on their behalf. The terms can only be accepted by a user on the client side at `https://app.blindpay.com`; requests from servers are rejected.
 
 ## How it works
 
@@ -46,7 +46,7 @@ The request body takes:
 
 We strongly recommend adding a `redirect_url` so the customer lands back in your application after accepting.
 
-The response is a URL to the hosted page:
+The response is JSON with a `url` field that holds the hosted page URL:
 
 ```bash [URL example]
 https://app.blindpay.com/e/terms-of-service?session_token=SESSION_TOKEN&idempotency_key=5d8b149e-a55d-4b5b-a8f8-7c4fa315f854&instance_id=in_000000000000

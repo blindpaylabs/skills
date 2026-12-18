@@ -28,7 +28,7 @@ Trace the codebase for the funding or offramp provider integration in use, every
 
 ### Register Privy wallets and re-onboard KYC
 
-For each Privy wallet, fetch the sign-message challenge, sign it with the wallet's own signing call, and submit the signature to create a [blockchain wallet](../payins/blockchain-wallets.md) record. Re-run KYC/KYB for each payee on BlindPay, driven by [customer creation](../essentials/customers.md), [terms of service](../essentials/terms-of-service.md), and [document upload](../essentials/upload.md) webhooks, and sequence this ahead of cutover so approved customers are ready when a flow switches over.
+For each Privy wallet, fetch the sign-message challenge, sign it with the wallet's own signing call, and submit the signature to create a [blockchain wallet](../payins/blockchain-wallets.md) record. Re-run KYC/KYB for each payee on BlindPay, driven by [customer creation](../essentials/customers.md), [terms of service](../essentials/terms-of-service.md), and [document upload](../essentials/upload.md), with the `customer.*` and `tos.accept` webhooks, and sequence this ahead of cutover so approved customers are ready when a flow switches over.
 
 ### Rebuild money movement on the quote-then-execute model
 

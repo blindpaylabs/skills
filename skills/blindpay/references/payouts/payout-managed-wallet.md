@@ -51,7 +51,7 @@ curl --request POST \
 
 ### Execute the payout
 
-Execute the payout by passing the quote ID and the managed wallet's `address` as the funding source. Because BlindPay custodies the wallet, this single call moves the funds.
+Execute the payout by passing the quote ID and the managed wallet's `address` as the funding source. Because BlindPay custodies the wallet, this single call moves the funds. You can send the wallet's ID as `wallet_id` (`bl_...`) instead of `sender_wallet_address`; send exactly one of the two.
 
 **Remember:** replace `YOUR_API_KEY` with your API key, `in_000000000000` with your instance ID, `re_000000000000` with your customer ID, `ba_000000000000` with your bank account ID.
 

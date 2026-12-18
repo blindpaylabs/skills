@@ -18,13 +18,13 @@ For a stablecoin-funded payout, the quote also returns the on-chain payload you 
 
 **Abstracted flavor (bank-rails framing, fiat-first API surface)**
 
-A payout quote is created against a specific [bank account](bank-accounts.md) and expires 5 minutes after creation. The response includes the exact fee breakdown and the final amount the recipient receives, so you can show the customer a firm number before committing to the payout.
+A payout quote is created against a specific [bank account](bank-accounts.md) and expires 5 minutes after creation. A SEPA or Faster Payments quote can expire sooner, so read `expires_at` from the response. The response includes the exact fee breakdown and the final amount the recipient receives, so you can show the customer a firm number before committing to the payout.
 
 For the fiat lens, treat the stablecoin leg as settlement plumbing: you pass a `network` and `token` to price the quote, but the funding source itself (a managed wallet balance in the common case) is covered on [Payouts](payouts.md).
 
 **Advanced flavor (stablecoin and blockchain mechanics)**
 
-A payout quote is created against a specific [bank account](bank-accounts.md) and a `network` + `token` pair for the funding leg. It expires 5 minutes after creation. The response includes the fee breakdown, the final fiat amount the recipient receives, and (for EVM networks) the `contract` payload used to authorize the token pull.
+A payout quote is created against a specific [bank account](bank-accounts.md) and a `network` + `token` pair for the funding leg. It expires 5 minutes after creation. A SEPA or Faster Payments quote can expire sooner, so read `expires_at` from the response. The response includes the fee breakdown, the final fiat amount the recipient receives, and (for EVM networks) the `contract` payload used to authorize the token pull.
 
 ### network and token
 
@@ -32,16 +32,16 @@ A payout quote is created against a specific [bank account](bank-accounts.md) an
 
 | Instance | Networks | Tokens |
 | --- | --- | --- |
-| Development | `sepolia`, `base_sepolia`, `arbitrum_sepolia`, `polygon_amoy`, `stellar_testnet`, `solana_devnet` | `USDB` only |
-| Production | `ethereum`, `base`, `polygon`, `arbitrum`, `stellar`, `solana` | `USDC` or `USDT` |
+| Development | `sepolia`, `base_sepolia`, `arbitrum_sepolia`, `polygon_amoy`, `stellar_testnet`, `solana_devnet`, `tempo_testnet`, `arc_testnet` | `USDB` only |
+| Production | `ethereum`, `base`, `polygon`, `arbitrum`, `stellar`, `solana`, `tempo`, `arc` | `USDC` or `USDT` |
 
 Token and chain support also differ by token:
 
 | Token | Supported networks |
 | --- | --- |
-| `USDC` | `polygon`, `base`, `arbitrum`, `ethereum`, `stellar`, `solana` (and their dev equivalents) |
-| `USDT` | `polygon`, `ethereum`, `solana` (and their dev equivalents) |
-| `USDB` | development testnets only: `polygon_amoy`, `base_sepolia`, `arbitrum_sepolia`, `sepolia`, `stellar_testnet`, `solana_devnet` |
+| `USDC` | `polygon`, `base`, `arbitrum`, `ethereum`, `stellar`, `solana`, `tempo`, `arc` |
+| `USDT` | `polygon`, `ethereum`, `solana`, `tempo` |
+| `USDB` | development testnets only: `polygon_amoy`, `base_sepolia`, `arbitrum_sepolia`, `sepolia`, `stellar_testnet`, `solana_devnet`, `tempo_testnet`, `arc_testnet` |
 
 `tron` is not accepted on payout quotes (`network_not_available`); to pay out USDT received on Tron, use an [offramp wallet](offramp-wallets.md). See [Supported chains](../kb/supported-chains.md) for details.
 
@@ -164,7 +164,7 @@ curl --request POST \
   "cover_fees": false,
   "request_amount": 10000,
   "network": "sepolia",
-  "token": "USDC"
+  "token": "USDB"
 }'
 ```
 
@@ -183,7 +183,7 @@ const response = await fetch(
       cover_fees: false,
       request_amount: 10000,
       network: 'sepolia',
-      token: 'USDC',
+      token: 'USDB',
     }),
   }
 )
@@ -213,9 +213,9 @@ For EVM networks, the response includes a `contract` object: the payload you pas
     "abi": [],
     "functionName": "approve",
     "blindpayContractAddress": "0x...",
-    "amount": "100000000",
+    "amount": "100000000000000000000",
     "network": {
-      "name": "sepolia",
+      "name": "Ethereum Sepolia",
       "chainId": 11155111
     }
   }
@@ -233,6 +233,8 @@ For EVM networks, the response includes a `contract` object: the payload you pas
 | `partner_fee_amount` | number | Nonzero only if `partner_fee_id` was passed. See [partner fees](../essentials/partner-fees.md). |
 | `flat_fee` | number | The flat-fee component. |
 | `billing_fee_amount` | number, nullable | Only nonzero on instances with billing charges enabled. |
+| `customer_local_amount` | number, nullable | Estimated amount in the currency of the recipient bank account. |
+| `description` | string, nullable | The `description` sent on the request, up to 128 characters. |
 
 **Abstracted flavor (bank-rails framing, fiat-first API surface)**
 
@@ -262,6 +264,34 @@ Stellar and Solana don't use the allowance pattern, so `contract` is not meaning
 **Note:**
 
 Save the quote ID (`qu_...`). It expires in 5 minutes; if it expires before you execute the payout, create a new one.
+
+## Preview an FX rate without creating a quote
+
+`POST /instances/{instance_id}/quotes/fx` returns an indicative rate and amount without creating a payout quote. Use it to show a live price before committing to the priced, time-limited quote that `POST /quotes` returns.
+
+This endpoint does not persist anything and does not reserve pricing: the numbers it returns aren't guaranteed to match the quote you get when you create one a moment later. It shares the request limit described in [Payin quotes](../payins/payin-quotes.md#preview-an-fx-rate-without-creating-a-quote) with `/payin-quotes/fx`.
+
+```bash [cURL]
+curl https://api.blindpay.com/v1/instances/in_000000000000/quotes/fx \
+  --request POST \
+  --header 'Content-Type: application/json' \
+  --header 'Authorization: Bearer YOUR_API_KEY' \
+  --data '{
+  "from": "USDC",
+  "to": "BRL",
+  "request_amount": 10000,
+  "currency_type": "sender"
+}'
+```
+
+| Field | Notes |
+| --- | --- |
+| `from` | The stablecoin the funding source sends: `USDC`, `USDT`, or `USDB` |
+| `to` | The fiat currency the bank account receives: `BRL`, `USD`, `MXN`, `COP`, `ARS`, `EUR`, or `GBP` |
+| `request_amount` | Minimum 5.00 (500 minor units) |
+| `currency_type` | `sender` or `receiver`, same meaning as on `/quotes` |
+
+The response carries `commercial_quotation` (raw market rate), `blindpay_quotation` (rate including BlindPay's fee), `result_amount` (the other side of the conversion: the sender amount if `currency_type` is `receiver`, otherwise the receiver amount), `instance_flat_fee` and `instance_percentage_fee` (basis points).
 
 ## Related
 

@@ -106,7 +106,7 @@ Fees can be paid by either party:
 
 **Abstracted flavor (bank-rails framing, fiat-first API surface)**
 
-Minimum and maximum amounts vary by currency, and the quote enforces them for you: if `request_amount` is outside the allowed range for that currency, the quote request fails with a dynamic error naming the min and max. USD and BRL allow amounts as low as $0.10 equivalent, and MXN, COP, and ARS as low as $1 equivalent (some accounts carry a higher minimum, up to $10). MXN, COP, and ARS amounts move in whole units, so the smallest payin there is one peso. Don't hardcode a single minimum across currencies; read the error if you hit the floor.
+Minimum and maximum amounts vary by currency, and the quote enforces them for you: if `request_amount` is outside the allowed range for that currency, the quote request fails with a dynamic error naming the min and max. Most currencies allow amounts as low as roughly $10 equivalent, but some (for example COP) require a much higher minimum in raw minor units because of the currency's smaller nominal value. MXN, COP, and ARS amounts move in whole units. Don't hardcode a single minimum across currencies; read the error if you hit the floor.
 
 **Note:**
 
@@ -114,13 +114,13 @@ The examples below use the `USDB` test stablecoin, only available on development
 
 **Advanced flavor (stablecoin and blockchain mechanics)**
 
-Minimum and maximum amounts vary by currency, and the quote enforces them for you: if `request_amount` falls outside the allowed range for that currency, the request fails with a dynamic error naming the min and max. USD and BRL allow amounts as low as $0.10 equivalent, and MXN, COP, and ARS as low as $1 equivalent (some accounts carry a higher minimum, up to $10). MXN, COP, and ARS amounts move in whole units, so the smallest payin there is one peso. Don't hardcode a single minimum across currencies; read the error if you hit the floor.
+Minimum and maximum amounts vary by currency, and the quote enforces them for you: if `request_amount` falls outside the allowed range for that currency, the request fails with a dynamic error naming the min and max. Most currencies allow amounts as low as roughly $10 equivalent, but some (for example COP) require a much higher minimum in raw minor units because of the currency's smaller nominal value. MXN, COP, and ARS amounts move in whole units. Don't hardcode a single minimum across currencies; read the error if you hit the floor.
 
 ### Whole units for MXN, COP, and ARS
 
 When `currency_type` is `sender` and the sender currency is MXN, COP, or ARS, `request_amount` must be a multiple of 100 (a whole peso, no centavos): `10000` is valid, `10050` is rejected with `request_amount_must_be_a_whole_currency_unit`. These rails settle in whole units at BlindPay's banking partner, so a fractional amount would be truncated on arrival and the deposit could come back as an invalid payment amount.
 
-This also means `sender_amount` on the response is always a whole unit for these three currencies, even when you request the receiver side (`currency_type: "receiver"`): BlindPay rounds the computed sender amount down to the nearest 100 minor units before returning it.
+This also means `sender_amount` on the response is always a whole unit for these three currencies, even when you request the receiver side (`currency_type: "receiver"`): BlindPay rounds the computed sender amount up to the next 100 minor units before returning it.
 
 ## Prerequisites
 
@@ -278,7 +278,7 @@ Some `payer_rules` fields are validated against a specific format, not just chec
 
 `payment_method: "ach_pull"` has BlindPay pull the funds from a bank account the customer already connected through [Plaid](../payouts/bank-accounts.md#connect-with-plaid), instead of the payer sending a manual bank transfer. It is priced like `ach` and settles in USD.
 
-`funding_bank_account_id` (a `ba_...` id) is **required** on an `ach_pull` quote; omitting it fails with 400 `funding_bank_account_id_required`. The account must belong to the same customer (otherwise 400 `funding_account_invalid`) and be Plaid-connected, with `plaid_connected_at` set (otherwise 400 `funding_account_not_plaid_connected`). Passing `funding_bank_account_id` with any other `payment_method` fails with 400 `funding_account_invalid`. See [Payins](payins.md#pull-funding-from-a-plaid-connected-account) for the full pull flow.
+`funding_bank_account_id` (a `ba_...` id) is **required** on an `ach_pull` quote; omitting it fails request validation with a `400` that points at `funding_bank_account_id`. The account must belong to the same customer (otherwise 400 `funding_account_invalid`) and be Plaid-connected, with `plaid_connected_at` set (otherwise 400 `funding_account_not_plaid_connected`). Passing `funding_bank_account_id` with any other `payment_method` fails with 400 `funding_account_invalid`. See [Payins](payins.md#pull-funding-from-a-plaid-connected-account) for the full pull flow.
 
 Pulling this way also requires the `plaid` subscription feature on the instance itself. On an instance without it, an `ach_pull` quote fails with `BANK_ACCOUNTS_PLAID_NOT_ENABLED` before BlindPay even looks up the account. Contact BlindPay to enable Plaid for your instance.
 

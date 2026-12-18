@@ -91,7 +91,7 @@ The Maximum column above is a currency-level ceiling. The maximum that actually 
 
 These minimums apply only to quotes you create through the API. Deposits into a [virtual account](../virtual-accounts/virtual-accounts.md) skip them entirely: any positive amount forms a payin, including a $0.01 account-verification micro-deposit.
 
-MXN, COP, and ARS payin quotes settle in whole currency units. A sender-denominated quote (`currency_type: "sender"`) with a `request_amount` that isn't a whole unit is rejected with `request_amount_must_be_a_whole_currency_unit`. A receiver-denominated quote (you specify the stablecoin amount and let BlindPay convert) has no such check on input, but the computed sender-side amount is truncated to the nearest whole unit before the deposit is registered, so the payer-facing amount can come out slightly lower than the FX conversion would otherwise produce.
+MXN, COP, and ARS payin quotes settle in whole currency units. A sender-denominated quote (`currency_type: "sender"`) with a `request_amount` that isn't a whole unit is rejected with `request_amount_must_be_a_whole_currency_unit`. A receiver-denominated quote (you specify the stablecoin amount and let BlindPay convert) has no such check on input, but the computed sender-side amount is rounded up to the next whole unit before the deposit is registered, so the payer-facing amount can come out slightly higher than the FX conversion would otherwise produce.
 
 ## Quote expiry windows
 

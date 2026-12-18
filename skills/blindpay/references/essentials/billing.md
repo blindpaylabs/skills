@@ -40,7 +40,7 @@ Each payment rail (`ach`, `domestic_wire`, `rtp`, `international_swift`, `pix`, 
 | `payout_flat` | Flat payout fee, in cents |
 | `payout_percentage` | Payout fee, in basis points |
 
-`ted` can be `null` if that rail isn't configured for your instance.
+`ted` can be `null` if that rail isn't configured for your instance. The response also carries a `yield` object with the [yield](https://blindpay.com/docs/yield) fee split (`blindpay_share_bps`, `partner_share_bps` and `partner_wallets`), or `null` when none is set.
 
 ## Transactions
 

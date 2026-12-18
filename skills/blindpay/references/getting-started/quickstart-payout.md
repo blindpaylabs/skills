@@ -73,8 +73,10 @@ curl --request POST \
     "first_name": "John",
     "last_name": "Doe",
     "date_of_birth": "1998-01-01T00:00:00Z",
+    "nationality": "US",
     "id_doc_country": "US",
     "id_doc_type": "PASSPORT",
+    "id_doc_number": "A12345678",
     "id_doc_front_file": "https://example.com/passport-front.jpg",
     "selfie_file": "https://example.com/selfie.jpg"
   }'
@@ -296,8 +298,10 @@ curl --request POST \
     "first_name": "John",
     "last_name": "Doe",
     "date_of_birth": "1998-01-01T00:00:00Z",
+    "nationality": "US",
     "id_doc_country": "US",
     "id_doc_type": "PASSPORT",
+    "id_doc_number": "A12345678",
     "id_doc_front_file": "https://pub-4fabf5dd55154f19a0384b16f2b816d9.r2.dev/1000_F_365165797_VwQbNaD4yjWwQ6y1ENKh1xS0TXauOQvj.jpg",
     "selfie_file": "https://pub-4fabf5dd55154f19a0384b16f2b816d9.r2.dev/selfie.png"
   }'

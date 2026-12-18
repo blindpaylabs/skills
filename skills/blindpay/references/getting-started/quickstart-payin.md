@@ -77,8 +77,10 @@ curl --request POST \
     "first_name": "John",
     "last_name": "Doe",
     "date_of_birth": "1998-01-01T00:00:00Z",
+    "nationality": "US",
     "id_doc_country": "US",
     "id_doc_type": "PASSPORT",
+    "id_doc_number": "A12345678",
     "id_doc_front_file": "https://example.com/passport-front.jpg",
     "selfie_file": "https://example.com/selfie.jpg"
   }'
@@ -181,7 +183,7 @@ The response includes `memo_code` and `blindpay_bank_details`. Share these with 
 ```json [Response]
 {
   // ...
-  "memo_code": "12345678",
+  "memo_code": "<development>",
   "blindpay_bank_details": {
     "routing_number": "121145349",
     "account_number": "621327727210181",

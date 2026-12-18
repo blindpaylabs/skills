@@ -59,7 +59,7 @@ Everything from KYC Standard, plus mandatory:
 | --- | --- |
 | Legal name, tax ID, formation date | Yes |
 | Email, country, address line 1, city, state/province/region, postal code | Yes |
-| Website | Yes |
+| Website | Yes, or `no_website_reason` for a business without one |
 | Alternate name (doing business as), phone number, IP address, address line 2 | Optional |
 | Incorporation document | Yes |
 | Proof of ownership document | Yes |
@@ -138,7 +138,7 @@ High-quality documents avoid delays and follow-up requests.
 
 ## Terms of service
 
-Customers must accept BlindPay's terms of service before you can create them. The terms can only be accepted by a user accessing `https://app.blindpay.com` on the client side; requests from servers are ignored.
+Customers must accept BlindPay's terms of service before you can create them. The terms can only be accepted by a user accessing `https://app.blindpay.com` on the client side; requests from servers are rejected.
 
 **Before you start:**
 
@@ -174,7 +174,7 @@ The request body takes:
 
 We strongly recommend adding a `redirect_url` so the customer lands back in your application after accepting.
 
-The response is a URL to the hosted page:
+The response is JSON with a `url` field that holds the hosted page URL:
 
 ```bash [URL example]
 https://app.blindpay.com/e/terms-of-service?session_token=SESSION_TOKEN&idempotency_key=5d8b149e-a55d-4b5b-a8f8-7c4fa315f854&instance_id=in_000000000000

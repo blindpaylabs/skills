@@ -60,7 +60,7 @@ Like SEPA, Faster Payments payouts settle through BlindPay's banking partner net
 
 ## Settlement and cut-offs
 
-How fast each rail settles, and the daily cut-offs for ACH, wire, and SWIFT, are covered in [Cut-off times](cut-off-times.md). As a rule of thumb: Pix, PIX Safe, SPEI, and Transfers settle in minutes; RTP is instant; ACH, wire, TED, ACH Colombia, SEPA, and Faster Payments take about 1-2 business days; SWIFT can take up to 5 business days.
+How fast each rail settles, and the daily cut-offs for ACH, wire, and SWIFT, are covered in [Cut-off times](cut-off-times.md). As a rule of thumb: Pix, PIX Safe, SPEI, and Transfers settle in minutes; RTP is instant; Faster Payments payouts take 5 to 30 minutes; ACH, wire, TED, ACH Colombia, and SEPA take about 1-2 business days; SWIFT can take up to 5 business days.
 
 ## Related
 

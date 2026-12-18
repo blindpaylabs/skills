@@ -55,7 +55,7 @@ A customer must exist before you add a blockchain wallet for them.
 
 **Note:**
 
-Every POST and DELETE call on this page accepts an optional `Idempotency-Key` header. Retrying with the same key and an identical body replays the original response instead of registering or removing the wallet twice; reusing a key with a different body returns an error. Keys are kept for 24 hours.
+Every POST, PATCH and DELETE call on this page accepts an optional `Idempotency-Key` header. Retrying with the same key and an identical body replays the original response instead of registering or removing the wallet twice; reusing a key with a different body returns an error. Keys are kept for 24 hours.
 
 ## Add a blockchain wallet
 

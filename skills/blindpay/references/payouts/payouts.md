@@ -48,7 +48,7 @@ You can add third-party bank accounts: a customer named "John" can have a payout
 | `sepa` | 50 USDC when quoting by sender amount, 40 EUR when quoting by receiver amount | `sepa_minimum_is_50_usdc`, `sepa_minimum_is_40_eur` |
 | `faster_payments` | 70 USDC when quoting by sender amount, 50 GBP when quoting by receiver amount | `faster_payments_minimum_is_70_usdc`, `faster_payments_minimum_is_50_gbp` |
 
-The SWIFT minimum applies to the requested amount before fees, on both quote-based and offramp wallet payouts. Every other rail has a minimum sender amount of 0.10 USD for USD and BRL, and 1 USD for MXN, COP, and ARS, on most accounts (some accounts carry a higher minimum, up to 10 USD), checked at quote time and rejected with `LIMITS_AMOUNT_OUT_OF_RANGE`. A quote whose fees leave nothing to deliver is rejected too.
+The SWIFT minimum applies to the requested amount before fees, on both quote-based and offramp wallet payouts. Every other rail has a 10 USD minimum sender amount, checked at quote time and rejected with `LIMITS_AMOUNT_OUT_OF_RANGE`. A quote whose fees leave nothing to deliver is rejected too. A quote above the customer's per-transaction limit is rejected with `LIMITS_AMOUNT_OUT_OF_RANGE` as well, and one that would pass the customer's daily or monthly limit fails with `LIMITS_VOLUME_EXCEEDED`; see [customer limits](../essentials/customers.md#limits).
 
 ### Funding source
 
@@ -138,9 +138,11 @@ const payout = await response.json()
 
 **Warning:**
 
-Payout creation is split by destination network, each with its own endpoint and request shape: `/payouts/evm`, `/payouts/stellar`, and `/payouts/solana`. Which one you call depends on the quote's `network`, the chain the funding source sends from; see [Payout with Stellar](payout-stellar.md) and [Payout with Solana](payout-solana.md) for those request shapes.
+Payout creation is split by destination network, each with its own endpoint and request shape: `/payouts/evm`, `/payouts/stellar`, and `/payouts/solana`. Managed wallets use `/payouts/evm` on any network, and external Stellar and Solana wallets use their own endpoints; see [Payout with Stellar](payout-stellar.md) and [Payout with Solana](payout-solana.md) for those request shapes.
 
 `quote_id` can only back one payout. A second call with the same quote returns an error; create a new quote instead.
+
+Send exactly one funding source: `sender_wallet_address`, or `wallet_id` (`bl_...`) to send from a managed wallet by its ID.
 
 **Advanced flavor (stablecoin and blockchain mechanics)**
 
@@ -184,6 +186,9 @@ curl --request POST \
 | `customer_id` | string | The customer this payout belongs to (`re_...`). |
 | `bank_account_id` | string | The recipient bank account (`ba_...`). |
 | `partner_fee` | number | Nonzero only if the quote referenced a `partner_fee_id`. See [partner fees](../essentials/partner-fees.md). |
+| `transaction_fee_amount` | number, nullable | The percentage-based transaction fee, in cents. |
+| `payable_id` | string, nullable | The payable this payout executes (`pb_...`), when it pays a [payable](../payables/payables.md) instead of a bank account. |
+| `tracking_documents` | object, nullable | Document progress on SWIFT payouts. See [SWIFT statuses](../kb/swift-statuses.md). |
 | `tracking_complete`, `tracking_payment`, `tracking_transaction`, `tracking_liquidity` | object | Sub-status objects with a `step` of `processing`, `on_hold`, `pending_review`, `pending_refund_review`, or `completed`. Poll these or rely on webhooks for progress detail beyond the top-level `status`. |
 
 **Advanced flavor (stablecoin and blockchain mechanics)**
@@ -246,6 +251,44 @@ Development instances complete payouts automatically. Force a `failed` or `refun
 | `66600` ($666.00) | `failed` |
 | `77700` ($777.00) | `refunded` (EVM payouts also fire a real on-chain refund transaction) |
 | any other amount | `completed` |
+
+## Retrieve payouts
+
+`GET /instances/{instance_id}/payouts/{id}` returns one payout. `GET /instances/{instance_id}/payouts` lists them.
+
+The list accepts `limit` (`10`, `50`, `100`, `200`, `500` or `1000`), `starting_after` and `ending_before` for [pagination](https://blindpay.com/docs/learn/pagination), plus the filters `customer_id`, `customer_name`, `bank_account_id`, `status`, `payment_method` (the bank account `type`), `country`, `network` and `token`.
+
+```bash [cURL]
+curl --request GET \
+  --url 'https://api.blindpay.com/v1/instances/in_000000000000/payouts?status=processing&limit=50' \
+  --header 'Authorization: Bearer YOUR_API_KEY'
+```
+
+## Submit payout documents
+
+`POST /instances/{instance_id}/payouts/{id}/documents` attaches a compliance document to a payout. A SWIFT payout waiting for documents needs it, and the submission resumes the compliance review. See [SWIFT statuses](../kb/swift-statuses.md) for that flow and [Optional documents on other rails](payout-quotes.md#optional-documents-on-other-rails) for every other rail.
+
+```bash [cURL]
+curl --request POST \
+  --url https://api.blindpay.com/v1/instances/in_000000000000/payouts/po_000000000000/documents \
+  --header 'Authorization: Bearer YOUR_API_KEY' \
+  --header 'Content-Type: application/json' \
+  --data '{
+  "transaction_document_type": "invoice",
+  "transaction_document_id": "INV-2026-081",
+  "transaction_document_file": "https://example.com/invoice.pdf",
+  "description": "Invoice INV-2026-081"
+}'
+```
+
+| Field | Required | Notes |
+| --- | --- | --- |
+| `transaction_document_type` | yes | `invoice`, `purchase_order`, `delivery_slip`, `contract`, `customs_declaration`, `bill_of_lading` or `others` |
+| `transaction_document_id` | yes | The document identifier, such as the invoice number. Up to 512 characters |
+| `transaction_document_file` | yes | URL of the document |
+| `description` | no | Payment description for SWIFT payouts, up to 128 characters. Ignored on other rails |
+
+The response is `{ "success": true }`. A SWIFT payout that is not waiting for documents returns `400` `payout_not_waiting_for_documents`. On other rails, a payout that is `failed` or `refunded` returns `400` `payout_not_processing_or_completed`.
 
 ## Track a payout externally
 

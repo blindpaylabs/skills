@@ -25,7 +25,7 @@ All payouts and payins made on development instances skip the real fiat payment 
 | Payin quotes | Supported | Supported |
 | Payins | Supported (auto-completes in ~30s) | Supported |
 | KYC | Auto-approved | Automated (~60s) or manual review |
-| EVM networks | `sepolia`, `base_sepolia`, `arbitrum_sepolia`, `polygon_amoy` | `ethereum`, `base`, `polygon`, `arbitrum` |
+| EVM networks | `sepolia`, `base_sepolia`, `arbitrum_sepolia`, `polygon_amoy`, `tempo_testnet`, `arc_testnet` | `ethereum`, `base`, `polygon`, `arbitrum`, `tempo`, `arc` |
 | Stellar | Testnet | Mainnet |
 | Solana | Devnet | Mainnet |
 | Tron | N/A | Mainnet (beta) |
@@ -76,6 +76,26 @@ An API key authenticates requests to one instance only. A key created for instan
 
 ## Manage your instance
 
+### Retrieve an instance
+
+`GET /instances/{id}` returns the instance your API key is bound to: `id`, `name`, `type`, `onboarding_step` and `email_notifications`. Check `type` before moving money: `development` simulates settlement with the test token and moves no real funds, `production` moves real funds.
+
+```bash [cURL]
+curl --request GET \
+  --url https://api.blindpay.com/v1/instances/in_000000000000 \
+  --header 'Authorization: Bearer YOUR_API_KEY'
+```
+
+### Read your onboarding data
+
+Three `GET` routes return what your business submitted during instance onboarding (KYB):
+
+| Endpoint | Returns |
+| --- | --- |
+| `GET /instances/{instance_id}/onboarding/business_details` | Legal name, tax ID, formation date, trading names, registered address and entity type |
+| `GET /instances/{instance_id}/onboarding/business_profile` | Business industry, website, custody scenario and expected volume |
+| `GET /instances/{instance_id}/onboarding/ownership_documents` | Incorporation, ownership and proof of address documents, and the owners on file |
+
 ### Update settings
 
 ```bash [cURL]
@@ -99,20 +119,22 @@ Requires the owner or admin role on the instance.
 | Field | Type | Notes |
 | --- | --- | --- |
 | `name` | string | Required on every call. |
-| `email_notifications` | boolean | Defaults to `true`. |
-| `require_passkey` | boolean | Defaults to `false`. |
+| `email_notifications` | boolean, optional | Omit it to leave the current value unchanged; there is no default on update. |
+| `require_passkey` | boolean, optional | Omit it to leave the current value unchanged; there is no default on update. |
 | `customer_rfi_emails_enabled` | boolean, optional | Omit it to leave the current value unchanged; there is no default on update. |
 | `compliance_emails` | string[], optional, max 20 | When set, [instance RFI](../kb/instance-requests.md) and customer [RFI](rfi.md) emails go only to these addresses instead of every team member. Send an empty array to go back to notifying the whole team. |
 | `customer_invite_redirect_url` | string, optional | Where a customer lands after finishing a hosted onboarding link. |
+| `logo_url` | string, optional | Logo shown to your customers on hosted pages, such as the terms of service page. |
+| `accent_color` | string, optional | Accent color for hosted pages, as a 6-digit hex value like `#1d4ed8`. |
 
 ### Delete an instance
 
-Only the instance's current owner can delete it (`400 user_not_owner` for anyone else). Deleting is a soft delete: the instance stops resolving immediately, but nothing is destroyed on BlindPay's side.
+Only the instance's current owner can delete it (`400 user_not_owner` for anyone else), and only from a signed-in dashboard session: an API key gets `403 user_not_allowed`. Deleting is a soft delete: the instance stops resolving immediately, but nothing is destroyed on BlindPay's side.
 
-```bash [cURL]
-curl --request DELETE \
-  --url https://api.blindpay.com/v1/instances/in_000000000000 \
-  --header 'Authorization: Bearer YOUR_API_KEY'
+The dashboard sends this request from a signed-in session:
+
+```text
+DELETE /v1/instances/in_000000000000
 ```
 
 ## Team members
@@ -144,14 +166,12 @@ Returns every member of the instance with their `role`.
 
 ### Update a member's role
 
-```bash [cURL]
-curl --request PUT \
-  --url https://api.blindpay.com/v1/instances/in_000000000000/members/us_000000000000 \
-  --header 'Authorization: Bearer YOUR_API_KEY' \
-  --header 'Content-Type: application/json' \
-  --data '{
-    "user_role": "developer"
-  }'
+The dashboard sends this request from a signed-in session:
+
+```text
+PUT /v1/instances/in_000000000000/members/us_000000000000
+
+{ "user_role": "developer" }
 ```
 
 Requires the owner, admin, or checker role on the instance. You can only grant roles up to your own level and only change members at or below it: owners and admins can grant `admin` and below, while a checker can only move non-admin members between non-admin roles. Anything else is rejected with `403 role_not_assignable`, and so is any request for the `owner` role.
@@ -160,27 +180,25 @@ You cannot change your own role (`400 cannot_update_own_role`) or the current ow
 
 ### Remove a member
 
-```bash [cURL]
-curl --request DELETE \
-  --url https://api.blindpay.com/v1/instances/in_000000000000/members/us_000000000000 \
-  --header 'Authorization: Bearer YOUR_API_KEY'
+The dashboard sends this request from a signed-in session:
+
+```text
+DELETE /v1/instances/in_000000000000/members/us_000000000000
 ```
 
 Requires the owner or admin role on the instance. The current owner cannot be removed this way (`400 cannot_delete_instance_owner`); transfer ownership first.
 
 ### Transfer ownership
 
-```bash [cURL]
-curl --request POST \
-  --url https://api.blindpay.com/v1/instances/in_000000000000/ownership \
-  --header 'Authorization: Bearer YOUR_API_KEY' \
-  --header 'Content-Type: application/json' \
-  --data '{
-    "user_id": "us_000000000000"
-  }'
+The dashboard sends this request from a signed-in session:
+
+```text
+POST /v1/instances/in_000000000000/ownership
+
+{ "user_id": "us_000000000000" }
 ```
 
-Only the current owner can transfer ownership, and only to someone who is already a member of the instance (`400 new_owner_not_instance_member` otherwise; `400 already_instance_owner` if you pass yourself). Both accounts end up with the `admin` role in the underlying membership record: `owner` itself is derived from who currently holds ownership, not from a stored role, so the previous owner keeps full admin access after the transfer.
+Only the current owner can transfer ownership, from a signed-in dashboard session (an API key gets `403 user_not_allowed`), and only to someone who is already a member of the instance (`400 new_owner_not_instance_member` otherwise; `400 already_instance_owner` if you pass yourself). Both accounts end up with the `admin` role in the underlying membership record: `owner` itself is derived from who currently holds ownership, not from a stored role, so the previous owner keeps full admin access after the transfer.
 
 **Note:**
 

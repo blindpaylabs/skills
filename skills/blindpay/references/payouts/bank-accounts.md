@@ -54,10 +54,10 @@ High transaction volumes may affect estimated payout delivery times.
 | `pix_safe` | `name`, `beneficiary_name`, `pix_safe_cpf_cnpj`, `pix_safe_bank_code`, `pix_safe_branch_code`, `account_number`, `account_type` | Use this instead of `pix` when you have the recipient's bank routing rather than a PIX key. `pix_safe_cpf_cnpj` is an 11-digit CPF or 14-digit CNPJ, `pix_safe_bank_code` is the bank's ISPB code, and `account_number` needs a check-digit suffix (for example `12345-6`) |
 | `ted` | `name`, `beneficiary_name`, `ted_cpf_cnpj`, `ted_bank_code`, `ted_branch_code`, `account_number`, `account_type` | Same field shape as `pix_safe`, except `ted_bank_code` is keyed by COMPE instead of ISPB |
 | `spei_bitso` | `name`, `spei_protocol`, `spei_clabe`, `beneficiary_name` | `spei_institution_code` required for `debitcard`/`phonenum` protocols |
-| `ach_cop_bitso` | `name`, `ach_cop_beneficiary_first_name`, `ach_cop_beneficiary_last_name`, `ach_cop_document_id`, `ach_cop_document_type`, `ach_cop_email`, `ach_cop_bank_code`, `ach_cop_bank_account`, `account_type` | `ach_cop_document_type` is `CC`, `CE`, `NIT`, `PASS`, or `PEP`. `ach_cop_document_id` must match the type: `CC` 3 to 10 digits, `CE` 6 to 10 digits, `NIT` 9 digits (10 with the verifier), `PASS` 3 to 15 letters or digits. `NIT` is for companies only |
+| `ach_cop_bitso` | `name`, `ach_cop_beneficiary_first_name`, `ach_cop_beneficiary_last_name`, `ach_cop_document_id`, `ach_cop_document_type`, `ach_cop_email`, `ach_cop_bank_code`, `ach_cop_bank_account`, `account_type` | `ach_cop_document_type` is `CC`, `CE`, `NIT`, `PASS`, or `PEP`. `ach_cop_document_id` must match the type: `CC` 3 to 10 digits, `CE` 6 to 10 digits, `NIT` 9 digits (10 with the verifier), `PASS` 3 to 15 letters or digits, `PEP` up to 20 letters or digits. `NIT` is for companies only |
 | `bre_b_bitso` | `name`, `bre_b_key`, `bre_b_beneficiary_name`, `bre_b_document_type`, `bre_b_document_id` | `bre_b_key` is the recipient's Bre-B key: an alias such as `@fernando`, a Colombian mobile number, an email, or an identification number. `bre_b_document_type` and `bre_b_document_id` follow the same rules as `ach_cop_bitso` and must belong to the key's owner, otherwise the payout fails and is refunded |
 | `transfers_bitso` | `name`, `transfers_type`, `transfers_account`, `beneficiary_name` | `transfers_type` is `CVU`, `CBU`, or `ALIAS` |
-| `sepa` | `name`, `account_class`, `sepa_iban`, `sepa_beneficiary_legal_name`, `sepa_beneficiary_address_line_1`, `sepa_beneficiary_city`, `sepa_beneficiary_postal_code`, `sepa_beneficiary_country` | The IBAN's country code must match `sepa_beneficiary_country`. `sepa_beneficiary_bic` is optional: when omitted it is derived from the IBAN, and the request fails if it cannot be derived. Some destinations are individual-only; see [Payment methods](../kb/payment-methods.md#sepa-destinations) |
+| `sepa` | `name`, `account_class`, `sepa_iban`, `sepa_beneficiary_legal_name`, `sepa_beneficiary_address_line_1`, `sepa_beneficiary_city`, `sepa_beneficiary_country` | The IBAN's country code must match `sepa_beneficiary_country`. `sepa_beneficiary_postal_code` is optional: when sent it must contain a digit and be at most 16 characters. `sepa_beneficiary_bic` is optional: when omitted it is derived from the IBAN, and the request fails if it cannot be derived. Some destinations are individual-only; see [Payment methods](../kb/payment-methods.md#sepa-destinations) |
 | `faster_payments` | `name`, `account_class`, `faster_payments_sort_code`, `faster_payments_account_number`, `faster_payments_beneficiary_legal_name`, `faster_payments_beneficiary_address_line_1`, `faster_payments_beneficiary_city`, `faster_payments_beneficiary_country` | `faster_payments_sort_code` is 6 digits (dashes and spaces are stripped), `faster_payments_account_number` is 8 digits. `faster_payments_beneficiary_address_line_2`, `faster_payments_beneficiary_state_province_region` and `faster_payments_beneficiary_postal_code` are optional |
 
 `account_type` is `checking` or `saving`. `account_class` is `individual` or `business`. `recipient_relationship` accepts `first_party`, `employee`, `independent_contractor`, `vendor_or_supplier`, `subsidiary_or_affiliate`, `merchant_or_partner`, `customer`, `landlord`, `family`, or `other`.
@@ -334,7 +334,7 @@ Instead of entering ACH details manually, a customer can connect their bank acco
 
 On production instances, each bank account connected through Plaid is billed on your monthly invoice, on top of your monthly minimum, for verifying the bank login and checking the customer owns the account. Failed requests and development instances are never billed. See [Billing](../essentials/billing.md#plaid-bank-account-fees).
 
-There is a single endpoint. It returns a `url` to a BlindPay hosted page that renders nothing but Plaid Link; render it in an iframe on your own page, or open it in a new tab, and BlindPay does the rest. The `token` in the URL is a signed, short-lived session token that carries everything the page needs; treat the URL as a secret for that customer.
+The hosted flow is a single endpoint. It returns a `url` to a BlindPay hosted page that renders nothing but Plaid Link; render it in an iframe on your own page, or open it in a new tab, and BlindPay does the rest. The `token` in the URL is a signed, short-lived session token that carries everything the page needs; treat the URL as a secret for that customer.
 
 **Remember:** replace `YOUR_API_KEY` with your API key, `in_000000000000` with your instance ID, `re_000000000000` with your customer ID.
 
@@ -371,6 +371,28 @@ The bank account is created the moment the customer finishes in Plaid Link, one 
 ```
 
 `event` is `connected`, `exit` (the customer closed Plaid Link without connecting) or `error` (with a `message`). Check `event.origin === "https://app.blindpay.com"` before trusting the message.
+
+### Native Plaid Link SDK
+
+To run Plaid Link inside your own iOS, Android or React Native app instead of the hosted page, use two endpoints.
+
+`POST /instances/{instance_id}/customers/{customer_id}/bank-accounts/plaid/session` returns a `link_token` to open with the Plaid Link SDK and a `session_token` that expires in at most 4 hours. The body is optional: send `redirect_uri` (iOS, the Universal Link of your app) or `android_package_name` (Android), not both, so banks that log in through OAuth return to your app. Both must be registered with BlindPay first.
+
+When the customer finishes, send the `public_token` and the account IDs from the SDK `onSuccess` callback to `POST /instances/{instance_id}/customers/{customer_id}/bank-accounts/plaid/accounts`:
+
+```bash [Register accounts]
+curl --request POST \
+  --url https://api.blindpay.com/v1/instances/in_000000000000/customers/re_000000000000/bank-accounts/plaid/accounts \
+  --header 'Authorization: Bearer YOUR_API_KEY' \
+  --header 'Content-Type: application/json' \
+  --data '{
+  "session_token": "SESSION_TOKEN_FROM_THE_SESSION_RESPONSE",
+  "public_token": "PUBLIC_TOKEN_FROM_ON_SUCCESS",
+  "plaid_account_ids": ["PLAID_ACCOUNT_ID"]
+}'
+```
+
+`plaid_account_ids` takes 1 to 20 IDs. The response carries `bank_accounts`, the bank accounts created for the selected accounts. The same first-party check and `plaid_not_supported` gate as the hosted flow apply.
 
 ### Connected accounts are always first party
 
@@ -532,6 +554,12 @@ curl --request GET \
 ```
 
 A code with no match returns `200` with an empty array `[]`, not a `404`. If the upstream lookup service errors, BlindPay returns a 400 `retrieve_swift_code_failed` with the upstream error attached, or a 500 `swift_code_api_fetch_failed` for anything unexpected.
+
+## List and remove bank accounts
+
+`GET /instances/{instance_id}/customers/{customer_id}/bank-accounts` lists a customer's bank accounts. Filter with `status` (`verifying`, `approved`, `rejected` or `deprecated`), `type`, `name`, `bank_account_id` or `country`.
+
+`DELETE /instances/{instance_id}/customers/{customer_id}/bank-accounts/{id}` removes one and returns `{ "success": true }`.
 
 ## Response fields
 

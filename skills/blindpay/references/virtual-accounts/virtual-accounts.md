@@ -94,6 +94,8 @@ On a development instance, `routing_number` and `account_number` are not real ba
 
 ### Statuses
 
+The status is in the `kyc_status` field.
+
 | Status | Description |
 | --- | --- |
 | `pending_review` | The virtual account has been created and is awaiting compliance review. |
@@ -104,6 +106,31 @@ On a development instance, `routing_number` and `account_number` are not real ba
 **Warning:**
 
 A customer can't have two non-deleted, non-rejected virtual accounts on the same `banking_partner`, with one exception: on `jpmorgan`, a customer can hold multiple virtual accounts at once, since each corresponds to a separate sub-account with BlindPay's banking partner. For every other banking partner, create a new customer, delete the existing account, or wait for a rejection before retrying.
+
+## Retrieve and update a virtual account
+
+`GET /instances/{instance_id}/customers/{customer_id}/virtual-accounts` lists a customer's virtual accounts, and `GET /instances/{instance_id}/customers/{customer_id}/virtual-accounts/{id}` returns one.
+
+`PUT /instances/{instance_id}/customers/{customer_id}/virtual-accounts/{id}` changes where deposits are delivered:
+
+```bash [cURL]
+curl --request PUT \
+  --url https://api.blindpay.com/v1/instances/in_000000000000/customers/re_000000000000/virtual-accounts/va_000000000000 \
+  --header 'Authorization: Bearer YOUR_API_KEY' \
+  --header 'Content-Type: application/json' \
+  --data '{
+  "token": "USDC",
+  "blockchain_wallet_id": "bw_000000000000"
+}'
+```
+
+| Field | Required | Notes |
+| --- | --- | --- |
+| `token` | yes | `USDC` or `USDT` on production, `USDB` on development |
+| `blockchain_wallet_id` | yes | The wallet that receives the stablecoins (`bw_...`) |
+| `partner_fee_id` | no | Omit it to leave the partner fee unchanged, or send `null` to clear it back to the instance default. See [partner fees](../essentials/partner-fees.md) |
+
+The response is `{ "success": true }`.
 
 ## Simulate a deposit on a development instance
 

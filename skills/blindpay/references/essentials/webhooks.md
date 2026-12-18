@@ -14,7 +14,7 @@ Register your endpoint URL on the instance. The URL must be `https`; local or pr
 
 **Note:**
 
-Creating, listing, or deleting a webhook endpoint, and fetching its signing secret or portal-access link, all require the `owner`, `admin`, or `developer` role on the instance.
+Creating, listing, or deleting a webhook endpoint, and fetching its signing secret or portal-access link, all require the `owner`, `admin`, or `developer` role on the instance. Listing endpoints also works with a read-only API key.
 
 **Note:**
 

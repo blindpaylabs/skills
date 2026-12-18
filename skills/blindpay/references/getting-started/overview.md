@@ -20,7 +20,7 @@ BlindPay is non-custodial under the hood: funds always move through a customer t
 | --- | --- |
 | Virtual accounts | A dedicated bank account issued in each customer's name: a US routing and account number, or an IBAN for EUR and GBP |
 | Receive (payins) | Accept ACH, wire, RTP, SWIFT, Pix, SPEI, Transfers, Bre-B, PSE, SEPA, or Faster Payments deposits; every incoming payment is tracked as a payin |
-| Send (payouts) | Pay out to any bank account: ACH, wire, SWIFT, RTP, Pix, SPEI, Bre-B, ACH COP, Transfers, SEPA, or Faster Payments |
+| Send (payouts) | Pay out to any bank account: ACH, wire, SWIFT, RTP, Pix, TED, SPEI, Bre-B, ACH COP, Transfers, SEPA, or Faster Payments |
 | Webhooks | Real-time events for every deposit and payout state change |
 
 ## Supported corridors
@@ -32,7 +32,7 @@ BlindPay is non-custodial under the hood: funds always move through a customer t
 | Wire | USD | Receive | Up to 5 business days |
 | Wire | USD | Send | ~1 business day |
 | SWIFT (international) | USD | Receive | Up to 5 business days |
-| SWIFT (international) | USD | Send | ~5 business days |
+| SWIFT (international) | USD | Send | ~2 business days, up to 5 |
 | RTP | USD | Receive | Instant |
 | RTP | USD | Send | Instant |
 | Pix | BRL | Receive + send | Instant (up to 5 min to confirm) |
@@ -42,7 +42,8 @@ BlindPay is non-custodial under the hood: funds always move through a customer t
 | PSE | COP | Receive | Up to 10 min (payment link) |
 | ACH COP | COP | Send | ~1 business day |
 | SEPA | EUR | Receive + send | ~1 business day |
-| Faster Payments | GBP | Receive + send | ~1 business day |
+| Faster Payments | GBP | Receive | ~1 business day |
+| Faster Payments | GBP | Send | 5 to 30 minutes |
 
 Receive-side timing applies to production instances. On development instances, every payin auto-completes about 30 seconds after initiation, regardless of method.
 
@@ -105,7 +106,7 @@ BlindPay does not provide wallet services. We operate as a non-custodial payment
 
 | Capability | Description |
 | --- | --- |
-| Managed wallets | BlindPay-custodied wallets that hold USDC/USDT per customer (beta, Ethereum, Base, Polygon, Arbitrum, Solana) |
+| Managed wallets | BlindPay-custodied wallets that hold USDC/USDT per customer (beta, Ethereum, Base, Polygon, Arbitrum, Tempo, Arc, Solana) |
 | External blockchain wallets | Customer-controlled wallets you register to receive or authorize stablecoin movement |
 | Payins (on-ramp) | Accept a fiat deposit and deliver stablecoins to any wallet |
 | Payouts (off-ramp) | Pull stablecoins from a wallet and pay out fiat to a bank account |
@@ -120,7 +121,7 @@ BlindPay supports two ways to hold the stablecoin side of a customer's funds. Pi
 | --- | --- | --- |
 | Custody | BlindPay-custodied | Customer-controlled (EOA or account abstraction) |
 | Created via | `POST /customers/{re}/wallets` | `POST /customers/{re}/blockchain-wallets` |
-| Networks | Ethereum, Base, Polygon, Arbitrum, Solana (beta) | Any supported chain |
+| Networks | Ethereum, Base, Polygon, Arbitrum, Tempo, Arc, Solana (beta) | Any supported chain |
 | Signing required | None, BlindPay moves funds on your behalf | ERC-20 `approve`, Stellar signed XDR, or Solana token delegation depending on chain |
 | Typical use | Hold a balance inside BlindPay between on-ramp and off-ramp | Receive funds into a wallet you already control, or fund a payout from your own wallet |
 | Add securely | n/a | Sign a message (no manual address entry) |
@@ -133,9 +134,11 @@ A customer must exist and complete KYC before you can create either kind of wall
 | Chain | Mainnet | Testnet | Tokens |
 | --- | --- | --- | --- |
 | Ethereum | `ethereum` | `sepolia` | USDC, USDT |
-| Base | `base` | `base_sepolia` | USDC, USDT |
+| Base | `base` | `base_sepolia` | USDC |
 | Polygon | `polygon` | `polygon_amoy` | USDC, USDT |
-| Arbitrum | `arbitrum` | `arbitrum_sepolia` | USDC, USDT |
+| Arbitrum | `arbitrum` | `arbitrum_sepolia` | USDC |
+| Tempo | `tempo` | `tempo_testnet` | USDC, USDT |
+| Arc | `arc` | `arc_testnet` | USDC |
 | Stellar | `stellar` | `stellar_testnet` | USDC |
 | Solana | `solana` | `solana_devnet` | USDC, USDT |
 | Tron (beta) | `tron` | n/a | USDT only |

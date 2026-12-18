@@ -8,7 +8,7 @@ A transfer is the object that actually moves stablecoins: it consumes a [transfe
 
 **Warning:**
 
-USDC moves can now cross chains between Ethereum, Polygon, Base, Arbitrum, and Arc using [Circle CCTP v2](transfer-quotes.md#cross-chain-usdc-transfers-circle-cctp-v2); every other token still requires the destination network to match the source wallet's exactly.
+USDC moves can now cross chains between Ethereum, Polygon, Base, Arbitrum, and Arc using [Circle CCTP v2](transfer-quotes.md#cross-chain-usdc-transfers-circle-cctp-v2); every other token still requires the destination network to match the source wallet's exactly, apart from the [USDC and USDT swap](transfer-quotes.md#usdc-and-usdt-swap) and the [USDC and EURC conversion on Base](transfer-quotes.md#usdc-and-eurc-conversion-on-base).
 
 ## How it works
 
@@ -16,7 +16,7 @@ USDC moves can now cross chains between Ethereum, Polygon, Base, Arbitrum, and A
 transfer quote (qu_...) -> execute the transfer -> stablecoins sent from the managed wallet -> destination confirms receipt
 ```
 
-A transfer quote expires 5 minutes after creation, so execute the transfer before then. Executing against an expired quote returns a 400 `quote_expired` error; create a fresh transfer quote and execute against that instead. Once created, a transfer cannot be canceled.
+A transfer quote expires 5 minutes after creation, so execute the transfer before then. Executing against an expired quote returns a 400 `quote_expired` error; create a fresh transfer quote and execute against that instead. A quote id that does not exist on the instance returns `404` `quote_not_found`, and a quote that was already executed returns `400` `quote_already_used` (`fx_quote_already_used` on a swap or conversion). Once created, a transfer cannot be canceled.
 
 **Before you start:**
 
@@ -180,6 +180,11 @@ Returns transfers newest first, wrapped in the standard [pagination](https://bli
 | `limit` | One of `10`, `50`, `100`, `200`, `500`, `1000`. Defaults to `10`. |
 | `starting_after` | A transfer id. Returns the page of transfers created before that transfer. |
 | `ending_before` | A transfer id. Returns the page of transfers created after that transfer. |
+| `customer_id` | Only transfers of this customer. |
+| `wallet_id` | Only transfers sent from this managed wallet. |
+| `status` | `processing`, `failed`, `refunded` or `completed`. |
+| `network` | Network of the sending wallet. |
+| `token` | Token sent from the wallet. |
 
 The response wraps the array in a `pagination` object:
 

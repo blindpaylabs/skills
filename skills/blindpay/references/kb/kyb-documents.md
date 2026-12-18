@@ -14,7 +14,7 @@ The core business and tax fields collected during customer creation (legal name,
 
 **Note:**
 
-`tax_id` must contain the beneficiary's local tax ID based on their country of residence (e.g. CPF for Brazil). For **US residents**, this field must always be the **SSN**.
+`tax_id` must contain the beneficiary's local tax ID based on their country of residence (e.g. CPF for Brazil). For **US residents**, this field must be the **SSN** or **ITIN**.
 
 ## Corporate formation documents
 

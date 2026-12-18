@@ -29,7 +29,7 @@ Every webhook endpoint you register receives events from the catalog below, unle
 | Event | Fires when |
 | --- | --- |
 | `blockchainWallet.new` | A blockchain wallet is added to a customer |
-| `blockchainWallet.update` | The self-custody answer of a blockchain wallet is saved |
+| `blockchainWallet.update` | A blockchain wallet's name, ownership or purpose of transactions changes |
 
 ## Terms of service
 
@@ -73,7 +73,7 @@ Every webhook endpoint you register receives events from the catalog below, unle
 | Event | Fires when |
 | --- | --- |
 | `wallet.new` | A managed [wallet](../wallets/wallets.md) is created for a customer |
-| `wallet.update` | A managed wallet's [yield](https://blindpay.com/docs/yield) status changes |
+| `wallet.update` | A managed wallet's name or purpose of transactions changes, its [yield](https://blindpay.com/docs/yield) status changes, or a hold on its funds settles or is released |
 | `wallet.inbound` | A stablecoin deposit is detected in a managed wallet |
 
 ## Limit increase
@@ -136,7 +136,6 @@ Every payload includes a `webhook_event` field set to the event name, followed b
   "billing_fee_amount": 0,
   "transaction_fee_amount": 250,
   "blindpay_bank_details": {
-    "bank_name": "Example Bank, N.A.",
     "account_number": "000000000000",
     "routing_number": "000000000"
   },
@@ -145,6 +144,7 @@ Every payload includes a `webhook_event` field set to the event name, followed b
   "clabe": null,
   "tracking_complete": {
     "step": "completed",
+    "transaction_hash": "0x0000000000000000000000000000000000000000000000000000000000000",
     "completed_at": "2026-06-01T12:00:00.000Z"
   },
   "tracking_payment": {
@@ -153,7 +153,6 @@ Every payload includes a `webhook_event` field set to the event name, followed b
   },
   "tracking_transaction": {
     "step": "completed",
-    "transaction_hash": "0x0000000000000000000000000000000000000000000000000000000000000",
     "completed_at": "2026-06-01T11:59:00.000Z"
   }
 }

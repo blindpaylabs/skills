@@ -94,6 +94,7 @@ Each entry carries the requested amounts, the review status, and, once reviewed,
 | `status` | `in_review`, `approved`, or `rejected` |
 | `per_transaction`, `daily`, `monthly` | The amounts you requested, in USD cents |
 | `approved_per_transaction`, `approved_daily`, `approved_monthly` | What compliance actually granted; can be lower than requested. `null` until reviewed |
+| `review_reason` | The reason compliance gave when it rejected the request or approved lower limits. `null` otherwise |
 | `supporting_documents` | Every document submitted with the request, as `{ type, file }` |
 | `supporting_document_type`, `supporting_document_file` | The first document, kept for backward compatibility |
 
@@ -103,7 +104,7 @@ Compliance can approve lower limits than requested. Always read the `approved_*`
 
 ## Testing
 
-On a development instance, every limit increase request is auto-approved immediately at the exact amounts requested: `status` is `approved` as soon as the request is created, `reviewed_by` is `sandbox-auto-approval`, and `approved_per_transaction`, `approved_daily`, `approved_monthly` mirror what you asked for exactly. There is no compliance review to wait on, so you see the full `limitIncrease.new` -> `limitIncrease.update` flow without needing a real reviewer. On a production instance, a request stays `in_review` until BlindPay's compliance team decides, and the approved amounts can be lower than requested.
+On a development instance, every limit increase request is auto-approved immediately at the exact amounts requested: `status` is `approved` as soon as the request is created, and `approved_per_transaction`, `approved_daily`, `approved_monthly` mirror what you asked for exactly. There is no compliance review to wait on, so you see the full `limitIncrease.new` -> `limitIncrease.update` flow without needing a real reviewer. On a production instance, a request stays `in_review` until BlindPay's compliance team decides, and the approved amounts can be lower than requested.
 
 ## Webhooks
 

@@ -29,9 +29,11 @@ Managed wallets are in beta. Only the chains and tokens listed below have confir
 | Chain | Development | Production | Tokens |
 | --- | --- | --- | --- |
 | Ethereum | `sepolia` | `ethereum` | USDC, USDT |
-| Base | `base_sepolia` | `base` | USDC, USDT |
+| Base | `base_sepolia` | `base` | USDC |
 | Polygon | `polygon_amoy` | `polygon` | USDC, USDT |
-| Arbitrum | `arbitrum_sepolia` | `arbitrum` | USDC, USDT |
+| Arbitrum | `arbitrum_sepolia` | `arbitrum` | USDC |
+| Tempo | `tempo_testnet` | `tempo` | USDC, USDT |
+| Arc | `arc_testnet` | `arc` | USDC |
 | Solana | `solana_devnet` | `solana` | USDC, USDT |
 
 `USDB` is also available on every development network above, it's BlindPay's test stablecoin and only exists on development instances.
@@ -133,6 +135,29 @@ curl --request GET \
 
 Easy to mix up: `bl_` is a managed wallet, `bw_` is a blockchain wallet. The two prefixes don't share an obvious naming split, so double check which one you're passing into a quote or payout.
 
+## List deposits
+
+`GET /instances/{instance_id}/customers/{customer_id}/wallets/{id}/deposits` returns the incoming stablecoin deposits to a managed wallet, newest first, wrapped in the standard [pagination](https://blindpay.com/docs/learn/pagination) envelope.
+
+```bash [cURL]
+curl --request GET \
+  --url 'https://api.blindpay.com/v1/instances/in_000000000000/customers/re_000000000000/wallets/bl_000000000000/deposits?status=completed' \
+  --header 'Authorization: Bearer YOUR_API_KEY'
+```
+
+| Param | Notes |
+| --- | --- |
+| `limit` | One of `5`, `10`, `50`, `100`, `200` |
+| `starting_after`, `ending_before` | Cursor pagination by deposit id |
+| `token` | `USDC`, `USDT`, `USDB`, `EURC` or `EURB` |
+| `status` | `processing` while the deposit is being checked, `on_hold` while the funds are held, `refunded` once returned to the sender, or `completed` |
+
+Each deposit carries `id` (`wd_...`), `wallet_id`, `network`, `token`, `amount` in cents, `token_amount` (the exact amount in token units, as a decimal string), `status`, `transaction_hash`, `sender_address` and `created_at`.
+
+## Remove a managed wallet
+
+`DELETE /instances/{instance_id}/customers/{customer_id}/wallets/{id}` removes a wallet and returns `{ "success": true }`. A wallet that still holds funds fails with `wallet_has_funds`, and one linked to a virtual account fails with `wallet_attached_to_virtual_account`.
+
 **Abstracted flavor (bank-rails framing, fiat-first API surface)**
 
 ## Check the balance
@@ -145,13 +170,13 @@ curl --request GET \
 
 ```json
 {
-  "USDC": { "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "id": "usdc", "symbol": "USDC", "amount": 100, "earning_amount": 0, "total_amount": 100 },
-  "USDT": { "address": null, "id": null, "symbol": "USDT", "amount": 0, "earning_amount": 0, "total_amount": 0 },
-  "USDB": { "address": null, "id": null, "symbol": "USDB", "amount": 0, "earning_amount": 0, "total_amount": 0 }
+  "USDC": { "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "id": "aa7bb533-aeb8-535c-bd65-354aed91ea3d", "symbol": "USDC", "amount": 100, "earning_amount": 0, "total_amount": 100, "balance_hold": 0 },
+  "USDT": { "address": "", "id": "", "symbol": "USDT", "amount": 0, "earning_amount": 0, "total_amount": 0, "balance_hold": 0 },
+  "USDB": { "address": "", "id": "", "symbol": "USDB", "amount": 0, "earning_amount": 0, "total_amount": 0, "balance_hold": 0 }
 }
 ```
 
-The response always includes all three tokens; one the wallet doesn't hold comes back with `amount: 0`. `amount` is the idle balance, `earning_amount` is the part earning [yield](https://blindpay.com/docs/yield), and `total_amount` is the sum.
+The response always includes all three tokens; one the wallet doesn't hold comes back with `amount: 0`, and with an empty `address` and `id` when the token has no contract on that network. A wallet on Base also returns `EURC` (`EURB` on `base_sepolia`). `amount` is the idle balance, `earning_amount` is the part earning [yield](https://blindpay.com/docs/yield), and `total_amount` is the sum. Each token also carries `balance_hold`, funds held outside the wallet until released; it is `0` when nothing is held and is not included in `amount` or `total_amount`.
 
 ## Receive payments into it
 
@@ -201,7 +226,7 @@ Every time stablecoins land in the wallet, a `wallet.inbound` webhook fires with
 
 `wallet.inbound` reports `amount` scaled by 100 (so `100` means $1.00), while the wallet balance endpoint reports the raw amount. Don't assume the two use the same unit.
 
-`wallet.inbound` fires for USDC, USDT, and EURC deposits, plus the test tokens USDB and EURB on development instances. `deposit_id` matches the `id` in the wallet deposits list. `token.id` is the custody provider's token id and `token.address` repeats the wallet address, not the token contract. See [webhooks](../essentials/webhooks.md) for signature verification.
+`wallet.inbound` fires for USDC, USDT, and EURC deposits, plus the test tokens USDB and EURB on development instances. `deposit_id` matches the `id` in the wallet deposits list. `token.id` is the custody provider's token id and `token.address` repeats the wallet address, not the token contract. On Tempo, `token.address` is the token contract and `token.id` is empty. See [webhooks](../essentials/webhooks.md) for signature verification.
 
 ## Collect fiat
 
@@ -249,7 +274,7 @@ To move stablecoins out of a managed wallet to another managed wallet or an exte
 
 **Note:**
 
-USDC transfers can move across Ethereum, Polygon, Base, Arbitrum, and Arc using Circle CCTP v2; every other token still requires the same network on both sides. The transfer quote expires in 5 minutes, like every other BlindPay quote.
+USDC transfers can move across Ethereum, Polygon, Base, Arbitrum, and Arc using Circle CCTP v2; every other token still requires the same network on both sides, apart from the [USDC and USDT swap](transfer-quotes.md#usdc-and-usdt-swap) and the [USDC and EURC conversion on Base](transfer-quotes.md#usdc-and-eurc-conversion-on-base). The transfer quote expires in 5 minutes, like every other BlindPay quote.
 
 ## Yield
 

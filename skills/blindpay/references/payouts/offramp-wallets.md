@@ -49,7 +49,7 @@ Offramp wallets on PIX and TED bank accounts need a `payout_purpose` from Decemb
 2. Create a development instance (see essentials/instances.md)
 3. Create your API key (see essentials/api-keys.md)
 
-You must also [create a customer](../essentials/customers.md) and add a [bank account](bank-accounts.md) before creating an offramp wallet. The wallet inherits that bank account as its payout destination. The bank account can't belong to a [payable](../payables/payables.md): one created for a payable is locked to it, and creating an offramp wallet on it fails with `bank_account_owned_by_payable`.
+You must also [create a customer](../essentials/customers.md) and add a [bank account](bank-accounts.md) before creating an offramp wallet. The customer must be approved and the bank account must have `status: "approved"`, otherwise the request fails with `customer_not_approved` or `bank_account_not_approved`. The wallet inherits that bank account as its payout destination. The bank account can't belong to a [payable](../payables/payables.md): one created for a payable is locked to it, and creating an offramp wallet on it fails with `bank_account_owned_by_payable`.
 
 A bank account can only have one offramp wallet per network. Creating a second one for the same bank account and network fails with `offramp_wallet_already_exists`; save the `id` and `address` from the first response, or use a different network.
 

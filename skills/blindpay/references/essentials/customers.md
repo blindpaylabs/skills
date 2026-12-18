@@ -133,7 +133,7 @@ The API accepts a financial and business profile on create and update. These fie
 
 | Field | Values |
 | --- | --- |
-| `nationality` | ISO 3166-1 alpha-2 country code |
+| `nationality` | ISO 3166-1 alpha-2 country code. Required from December 18, 2026 for new individual customers |
 | `occupation` | Text, up to 255 characters. The dashboard offers `Employee`, `Public servant`, `Business owner or self-employed`, `Student`, `Retired` and `Unemployed` |
 | `monthly_income_amount` | Integer, USD cents |
 | `employer`, `net_worth_amount` | Optional. Text up to 255 characters, and integer USD cents. The dashboard no longer asks for them |
@@ -189,7 +189,7 @@ Each `expected_monthly_volume` band includes its lower bound and excludes its up
 
 For an individual with `nationality: "BR"`, the dashboard and the onboarding links require `source_of_funds_doc_type`, `source_of_wealth`, `occupation`, `estimated_annual_revenue`, `account_purpose`, `expected_monthly_volume`, `proof_of_address_doc_type` and `proof_of_address_doc_file`. For a business with `country_of_incorporation: "BR"`, they require `account_purpose`, `business_type`, `business_description`, `business_industry`, `estimated_annual_revenue` and `publicly_traded`. The API enforces the same fields on create from December 18, 2026, and returns `400 validation_failed` with the missing fields in `errors`.
 
-Owners accept three more roles (`partner`, `legal_representative`, `attorney_in_fact`) and an optional `power_of_attorney_doc_file`. Individuals and owners can also send `RESIDENCE_PERMIT` as `id_doc_type`. Upload files first with the [Upload](upload.md) endpoint.
+Owners accept three more roles (`partner`, `legal_representative`, `attorney_in_fact`) and an optional `power_of_attorney_doc_file`. An owner whose `country` is `US` must send `tax_type` (`SSN` or `ITIN`) with a matching `tax_id`. Individuals and owners can also send `RESIDENCE_PERMIT` as `id_doc_type`. Upload files first with the [Upload](upload.md) endpoint.
 
 ```json
 {
@@ -265,7 +265,7 @@ On creation the status is `verifying`. The update timeline depends on the KYC ty
 - **KYC Standard**: after ~60 seconds the status typically becomes `approved` or `rejected` automatically. When our compliance team needs to review manually, it stays `verifying` until they decide.
 - **KYC Enhanced & KYB Standard**: always require manual review, so the status stays `verifying` until review completes.
 
-When KYC is rejected, BlindPay returns feedback in the `kyc_warnings` or `fraud_warnings` field explaining what to correct. To retry after a rejection, create a brand new customer with corrected information — you cannot update an existing customer's KYC information.
+When KYC is rejected, BlindPay returns feedback in the `kyc_warnings` or `fraud_warnings` field explaining what to correct. To retry after a rejection, create a brand new customer with corrected information — an update to the rejected customer does not run KYC again.
 
 #### Conditional approval for Brazilian businesses
 
@@ -362,8 +362,10 @@ curl --request POST \
     "first_name": "John",
     "last_name": "Doe",
     "date_of_birth": "1998-01-01T00:00:00Z",
+    "nationality": "US",
     "id_doc_country": "US",
     "id_doc_type": "PASSPORT",
+    "id_doc_number": "A12345678",
     "id_doc_front_file": "https://pub-4fabf5dd55154f19a0384b16f2b816d9.r2.dev/1000_F_365165797_VwQbNaD4yjWwQ6y1ENKh1xS0TXauOQvj.jpg",
     "selfie_file": "https://pub-4fabf5dd55154f19a0384b16f2b816d9.r2.dev/selfie.png"
   }'
@@ -393,8 +395,10 @@ curl --request POST \
     "first_name": "John",
     "last_name": "Doe",
     "date_of_birth": "1998-01-01T00:00:00Z",
+    "nationality": "US",
     "id_doc_country": "US",
     "id_doc_type": "PASSPORT",
+    "id_doc_number": "A12345678",
     "id_doc_front_file": "https://pub-4fabf5dd55154f19a0384b16f2b816d9.r2.dev/1000_F_365165797_VwQbNaD4yjWwQ6y1ENKh1xS0TXauOQvj.jpg",
     "selfie_file": "https://pub-4fabf5dd55154f19a0384b16f2b816d9.r2.dev/selfie.png",
     "source_of_funds_doc_file": "https://pub-4fabf5dd55154f19a0384b16f2b816d9.r2.dev/source-of-funds.jpg",
@@ -435,7 +439,8 @@ curl --request POST \
         "first_name": "John",
         "last_name": "Doe",
         "date_of_birth": "2000-01-01T00:00:00.000Z",
-        "tax_id": "GC200075",
+        "tax_type": "SSN",
+        "tax_id": "536804398",
         "address_line_1": "5th Avenue",
         "city": "Manhattan",
         "state_province_region": "NY",
@@ -443,6 +448,7 @@ curl --request POST \
         "postal_code": "",
         "id_doc_country": "US",
         "id_doc_type": "PASSPORT",
+        "id_doc_number": "A12345678",
         "id_doc_front_file": "https://files.blindpay.com/1767022774904-blindpay-square.svg",
         "proof_of_address_doc_type": "UTILITY_BILL",
         "proof_of_address_doc_file": "https://files.blindpay.com/1767022787021-icon.png"
@@ -499,6 +505,14 @@ Filter the list with query parameters:
 | `bank_account_id` | Only customers holding this bank account. Returns an empty list if the bank account doesn't belong to the instance. |
 | `country` | Exact match on the customer's `country`. |
 | `limit`, `starting_after`, `ending_before` | Cursor pagination. Omit all three to get the bare array above. |
+
+## Update a customer
+
+`PUT /instances/{instance_id}/customers/{id}` updates a customer's fields. An update does not run KYC again. On a `rejected` customer the document files are locked: changing one fails with `409` `customer_rejected_documents_locked`, so create a new customer with the corrected documents instead.
+
+## Delete a customer
+
+`DELETE /instances/{instance_id}/customers/{id}` removes a customer and sends the `customer.delete` webhook.
 
 ## Related
 

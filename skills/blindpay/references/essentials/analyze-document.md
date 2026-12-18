@@ -105,6 +105,7 @@ Pass `metadata` as a JSON string of values you already collected to cross-check 
 | `requested_per_transaction` | Capacity shown supports the per-transaction limit (USD) |
 | `requested_daily`           | Capacity shown supports the daily limit (USD)           |
 | `requested_monthly`         | Capacity shown supports the monthly limit (USD)         |
+| `max_age_months`            | The document is dated within that many whole months     |
 
 **Note:**
 

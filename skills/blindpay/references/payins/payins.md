@@ -22,7 +22,7 @@ payin quote -> payin (create within 5 min) -> BlindPay detects the deposit -> se
 
 **Note:**
 
-On development instances every payin completes automatically about 30 seconds after initiation.
+On development instances every payin completes automatically about 30 seconds after initiation. Card payins complete when a test card is charged, see [Card payins](https://blindpay.com/docs/payin-card#testing).
 
 ### Payment methods
 
@@ -280,11 +280,11 @@ Use `payment_method: "ach"` without `funding_bank_account_id` to keep the defaul
 
 **Abstracted flavor (bank-rails framing, fiat-first API surface)**
 
-Once created, a payin waits for the fiat to actually land before it converts anything. On development instances every payin auto-completes about 30 seconds after creation, regardless of method. On production, the wait depends on the rail:
+Once created, a payin waits for the fiat to actually land before it converts anything. On development instances every payin auto-completes about 30 seconds after creation, regardless of method. Card payins complete when a test card is charged, see [Card payins](https://blindpay.com/docs/payin-card#testing). On production, the wait depends on the rail:
 
 **Advanced flavor (stablecoin and blockchain mechanics)**
 
-On development instances every payin auto-completes about 30 seconds after creation, except `sepa` and `faster_payments`: complete those with the [Europe and UK deposit simulator](../virtual-accounts/virtual-accounts.md#simulate-a-deposit-on-a-development-instance) for the exact `sender_amount`. On production, BlindPay waits for the underlying fiat to actually land before converting and sending anything:
+On development instances every payin auto-completes about 30 seconds after creation, except `sepa` and `faster_payments`: complete those with the [Europe and UK deposit simulator](../virtual-accounts/virtual-accounts.md#simulate-a-deposit-on-a-development-instance) for the exact `sender_amount`. Card payins complete when a test card is charged, see [Card payins](https://blindpay.com/docs/payin-card#testing). On production, BlindPay waits for the underlying fiat to actually land before converting and sending anything:
 
 | `payment_method` | Currency | Typical arrival window |
 | --- | --- | --- |
