@@ -89,9 +89,20 @@ curl --request PUT \
 
 If `account_purpose` is `other`, also send `account_purpose_other` describing the purpose (up to 512 characters).
 
+### Europe and UK (IBAN) accounts
+
+A `cj` account follows the same requirements as a `jpmorgan` account. On top of the fields above, BlindPay also checks the customer's identity and address data:
+
+- Individuals: `first_name`, `last_name`, `date_of_birth`, `tax_id`, ID document (`id_doc_type`, `id_doc_country`, `id_doc_front_file`), `selfie_file` and a full address
+- Businesses: `legal_name`, `tax_id`, `formation_date`, `website`, `incorporation_doc_file`, a full address, and every owner's name, date of birth, `tax_id`, ID document, proof of address and address
+
+Missing customer fields fail with `missing_required_fields`; missing owner data fails with `vm_business_no_ubo_registered` or `vm_business_ubo_missing_required_fields`; missing CJ-specific data fails with `cj_customer_fields_required`. Each lists the missing fields in `errors`. See [Europe and UK (IBAN) accounts](virtual-accounts.md#europe-and-uk-iban-accounts) for how the account works.
+
 ## The request
 
 **Remember:** replace `YOUR_API_KEY` with your API key, `in_000000000000` with your instance ID, `re_000000000000` with your customer ID.
+
+Set `banking_partner` to the account you want, for example `jpmorgan` for a US account or `cj` for a Europe and UK (IBAN) account. The [virtual accounts guide](virtual-accounts.md) lists every account type.
 
 ```bash [cURL]
 curl --request POST \

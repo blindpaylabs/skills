@@ -48,7 +48,7 @@ On production, the payout actually moves fiat to the recipient's bank account, w
 
 ## Payin behavior
 
-On development instances, every payin auto-completes about 30 seconds after you call the create-payin endpoint, regardless of payment method. No real transfer needs to arrive.
+On development instances, every payin auto-completes about 30 seconds after you call the create-payin endpoint, except `sepa` and `faster_payments`: complete those with `POST .../virtual-accounts/{id}/simulate-eu-deposit` for the payin's exact `sender_amount`. No real transfer needs to arrive.
 
 On production, BlindPay waits for the real payment to arrive before completing the payin. Arrival windows depend on `payment_method`:
 
@@ -60,6 +60,8 @@ On production, BlindPay waits for the real payment to arrive before completing t
 | `spei` | MXN | Up to 10 minutes |
 | `transfers` | ARS | Up to 10 minutes |
 | `pse` | COP | Up to 10 minutes |
+| `sepa` | EUR | About 1 business day (seconds over SEPA Instant) |
+| `faster_payments` | GBP | Typically seconds |
 | `bre_b` | COP | Simulate a deposit with `POST .../virtual-accounts/{id}/simulate-breb-deposit` |
 | `spei` (CLABE account) | MXN | Simulate a deposit with `POST .../virtual-accounts/{id}/simulate-spei-deposit` |
 | `ach` / `wire` (US account) | USD | Simulate a deposit with `POST .../virtual-accounts/{id}/simulate-us-deposit` |

@@ -55,10 +55,11 @@ A SPEI CLABE account gives your customer a permanent 18-digit CLABE. Anyone with
 
 ### Europe and UK (IBAN) accounts
 
-A `cj` account gives your customer one GB IBAN that receives both EUR over SEPA and GBP over Faster Payments. Each deposit creates a payin (`sepa` or `faster_payments`), is converted from EUR or GBP to the linked stablecoin at the live rate, and settles to the linked wallet like any other virtual account deposit.
+A `cj` account gives your customer one GB IBAN that receives both EUR over SEPA and GBP over Faster Payments. Each deposit creates a payin (`sepa` or `faster_payments`), is converted from EUR or GBP to the linked stablecoin at the live rate, and settles to the linked wallet like any other virtual account deposit. To lock a rate first, create a `sepa` or `faster_payments` [payin quote](../payins/payins.md#payment-methods): a deposit for exactly its `sender_amount` within 48 hours completes that payin at the quoted rate.
 
-- Contact BlindPay to enable it on your instance. Until then the request fails with `cj_virtual_accounts_not_enabled`.
-- Available for individuals and businesses. The customer needs a full address, and BlindPay reads the ID document number and expiration date from the customer's KYC; businesses also need every owner's ID document. Anything missing fails with `cj_customer_fields_required`, listing the missing fields in `errors`.
+- Available on every instance, for individuals and businesses.
+- The customer must meet the same requirements as a `jpmorgan` account: `account_purpose` and `source_of_wealth`, plus `tax_id`, `occupation`, ID document and selfie, proof of address and source of funds document for individuals, or `business_type`, `business_description`, `business_industry`, `estimated_annual_revenue`, incorporation, proof of address and source of funds documents and at least one fully documented owner for businesses. Anything missing fails with `missing_required_fields` (or `vm_business_no_ubo_registered` / `vm_business_ubo_missing_required_fields` for owners).
+- On top of that, the customer needs a full address, and BlindPay reads the ID document number and expiration date from the customer's KYC; businesses also need every owner's ID document. Anything missing fails with `cj_customer_fields_required`, listing the missing fields in `errors`.
 - The response returns an `eu` object instead of `us`: `eu.sepa` (`iban`, `bic`), `eu.faster_payments` (`sort_code`, `account_number`), `eu.beneficiary.name` and `eu.receiving_bank`. The deposit details are empty until the account is `approved`.
 - This is a named account: payers see your customer's name as the beneficiary. The receiving bank shown to payers is `Clear Junction Limited`.
 - On a development instance the account is approved at once with a mock IBAN that no real bank recognizes. Use the [deposit simulator](#simulate-a-deposit-on-a-development-instance) instead.
@@ -83,7 +84,7 @@ After a virtual account is created via the API, it goes through a two-stage revi
 1. **Compliance review.** The virtual account starts in `pending_review` status while BlindPay's compliance team reviews the application.
 2. **Bank review.** Once compliance approves, the account moves to `verifying` while BlindPay's banking partner does final approval.
 
-On `jpmorgan` and `portage` accounts, a customer that compliance has already cleared through [virtual account pre-approval](../essentials/customers.md#virtual-account-pre-approval) skips the first stage: the account is created directly in `verifying`.
+On `jpmorgan` and `cj` accounts, a customer that compliance has already cleared through [virtual account pre-approval](../essentials/customers.md#virtual-account-pre-approval) skips the first stage: the account is created directly in `verifying`.
 
 Issuance SLAs vary by account type, see the table above. Approval is not guaranteed at either stage: both BlindPay's compliance team and the banking partner reserve the right to reject an application. On a development instance, virtual accounts skip both stages and are created directly in `approved` status.
 

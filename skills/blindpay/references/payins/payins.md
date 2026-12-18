@@ -39,12 +39,16 @@ On development instances every payin completes automatically about 30 seconds af
 | `pse` | COP | payment link |
 | `bre_b` | COP | none: created automatically when a deposit lands on a [Bre-B virtual account](../virtual-accounts/virtual-accounts.md#colombia-bre-b-accounts), never from a quote |
 | `card` | USD | a card form: hosted checkout link, embedded card frame, or the dashboard. See [Card payins](https://blindpay.com/docs/payin-card) |
+| `sepa` | EUR | the customer's own IBAN in `blindpay_bank_details.eu` (requires an approved [Europe and UK virtual account](../virtual-accounts/virtual-accounts.md#europe-and-uk-iban-accounts)) |
+| `faster_payments` | GBP | the customer's own sort code and account number in `blindpay_bank_details.eu` (requires an approved Europe and UK virtual account) |
 
 For `ach`/`wire`, the memo code is shown only when the customer has no enabled virtual account; with one, BlindPay displays dedicated account details instead and ignores the memo code. See [virtual accounts](../virtual-accounts/virtual-accounts.md).
 
 `rtp` is the exception: no virtual account carries an RTP rail, so an `rtp` payin always shows the shared memo-code account, even when the customer has an approved virtual account for `ach`/`wire`.
 
 `international_swift` payins are only available to receivers with an approved virtual account; there is no memo-code fallback for SWIFT.
+
+`sepa` and `faster_payments` quotes need an approved `cj` virtual account for the customer (`payment_method_requires_virtual_account` otherwise). The payer sends the exact `sender_amount` to the customer's own account details, with no memo. A deposit for exactly that amount within 48 hours of the payin's creation completes the payin at the quoted rate. Any other deposit to the account creates a new payin at the rate on arrival, and the quoted payin stays `processing`.
 
 `ted` is a Brazilian wire-style rail, gated behind the `ted_payin` subscription feature. Creating a `ted` payin without it enabled fails with 400. Contact BlindPay to enable it for your instance.
 
@@ -210,6 +214,8 @@ The virtual account behind `blindpay_bank_details` is the exact one the deposit 
 | `transfers` | The account number (CVU, CBU, or Alias, see `type`) | `tracking_transaction.transfers_instruction.account`, `tracking_transaction.transfers_instruction.type` |
 | `pse` | The payment link | `tracking_transaction.pse_instruction.payment_link` |
 | `card` | The hosted checkout link, or your own page with the embedded card frame. See [Card payins](https://blindpay.com/docs/payin-card) | `tracking_transaction.card_instruction.checkout_url` |
+| `sepa` | The customer's IBAN, BIC, beneficiary name and receiving bank, and the exact amount | `blindpay_bank_details.eu.sepa`, `blindpay_bank_details.eu.beneficiary`, `blindpay_bank_details.eu.receiving_bank` |
+| `faster_payments` | The customer's sort code, account number, beneficiary name and receiving bank, and the exact amount | `blindpay_bank_details.eu.faster_payments`, `blindpay_bank_details.eu.beneficiary`, `blindpay_bank_details.eu.receiving_bank` |
 
 **Note:**
 
@@ -278,7 +284,7 @@ Once created, a payin waits for the fiat to actually land before it converts any
 
 **Advanced flavor (stablecoin and blockchain mechanics)**
 
-On development instances every payin auto-completes about 30 seconds after creation, regardless of payment method. On production, BlindPay waits for the underlying fiat to actually land before converting and sending anything:
+On development instances every payin auto-completes about 30 seconds after creation, except `sepa` and `faster_payments`: complete those with the [Europe and UK deposit simulator](../virtual-accounts/virtual-accounts.md#simulate-a-deposit-on-a-development-instance) for the exact `sender_amount`. On production, BlindPay waits for the underlying fiat to actually land before converting and sending anything:
 
 | `payment_method` | Currency | Typical arrival window |
 | --- | --- | --- |
@@ -290,6 +296,8 @@ On development instances every payin auto-completes about 30 seconds after creat
 | `transfers` | ARS | typically settles within minutes; BlindPay waits up to 30 minutes before marking the payin `failed` |
 | `pse` | COP | typically settles within minutes; BlindPay waits up to 30 minutes before marking the payin `failed`, since PSE's bank redirect and 2FA step can lag |
 | `bre_b` | COP | the deposit is final in seconds; the payin is created when it arrives, at the live COP rate |
+| `sepa` | EUR | about 1 business day (seconds over SEPA Instant); the quoted rate holds for 48 hours after the payin is created |
+| `faster_payments` | GBP | typically seconds; the quoted rate holds for 48 hours after the payin is created |
 
 See [cut-off times](../kb/cut-off-times.md) for the full settlement-window reference.
 
