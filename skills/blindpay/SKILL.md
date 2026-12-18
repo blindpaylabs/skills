@@ -19,6 +19,8 @@ The docs come in two flavors and the reference files keep both, marked inline:
 
 Both run on the same API, keys, instances and webhooks. When answering, pick the flavor that matches what the user is building.
 
+Full docs live at [blindpay.com/docs](https://blindpay.com/docs) (plain text for agents: [llms.txt](https://blindpay.com/docs/llms.txt)). API keys and instances are created in the [dashboard](https://app.blindpay.com), and the hosted MCP server is described at [blindpay.com/mcp](https://blindpay.com/mcp).
+
 ## Terminology
 
 `receiver` was renamed to **customer**. The API path is `/customers`, IDs still start with `re_`. The legacy `/receivers` path and `receiver.*` webhook events were retired with the July 2026 receivers-to-customers sunset; use `/customers` and `customer.*` events exclusively.
