@@ -207,7 +207,7 @@ See [payout quotes](payout-quotes.md) for the full request and response fields.
 | `on_hold` | Held for review. All SWIFT payouts start here. ACH, wire, and RTP payouts also pass through `on_hold` as a standard step, for compliance review after the crypto is collected. |
 | `completed` | The fiat landed in the recipient's bank account. Terminal. |
 | `failed` | The payout did not complete (for example, a review timeout or a rejected compliance check). Terminal. |
-| `refunded` | The stablecoins were returned to the funding source instead of being converted to fiat. Terminal. |
+| `refunded` | The stablecoins were returned instead of being converted to fiat: to the quote's `refund_wallet_address` (for [offramp wallet](offramp-wallets.md#refund-wallet-address) payouts, the wallet's), or to the wallet that sent them when none is set. Terminal. |
 
 **Abstracted flavor (bank-rails framing, fiat-first API surface)**
 

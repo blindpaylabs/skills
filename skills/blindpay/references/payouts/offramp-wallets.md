@@ -72,6 +72,7 @@ curl --request POST \
 | `network` | enum | Yes | Production: `tron`, `solana`, `ethereum`, `polygon`, `arbitrum`, `base`, `tempo`, `arc`. Development instances use the matching testnets: `solana_devnet`, `sepolia`, `polygon_amoy`, `arbitrum_sepolia`, `base_sepolia`, `tempo_testnet`, `arc_testnet`. |
 | `external_id` | string | No | Your own reference for the wallet, echoed back on the response. |
 | `partner_fee_id` | string | No | A [partner fee](#partner-fee) (`pf_...`) of your instance, charged on every payout this wallet creates. |
+| `refund_wallet_address` | string | No | Where refunds of this wallet's payouts go. See [Refund wallet address](#refund-wallet-address). |
 
 The response includes `id` (`ow_...`), `network`, `address`, `circle_wallet_id` (null for Tempo-network wallets, which use a different custody provider), and your `external_id`. Share `address` with whoever is paying your customer: any USDC or USDT sent to it on the chosen network is converted and paid out to the linked bank account automatically.
 
@@ -94,6 +95,24 @@ curl --request PUT \
 Send `"partner_fee_id": null` to remove the fee, or omit the field to leave it unchanged. The fee must belong to the same instance and not be deleted, otherwise the request fails with `partner_fee_not_found`.
 
 Every payout created from a deposit to the wallet then charges the fee set in the configuration's `payout_method_fees` for the wallet's bank account type, reported as `partner_fee` on the payout webhooks. The partner fee counts toward the fees a deposit must cover, so it raises the minimum deposit on networks without a fixed minimum. Wallets without a pinned fee charge no partner fee; there is no instance-wide default for offramp wallets. Deleting a fee configuration removes it from every wallet it is pinned to.
+
+### Refund wallet address
+
+When a payout created from a deposit fails or is refunded, BlindPay sends the stablecoins back to the wallet that sent the deposit. If deposits come from an exchange or any other shared (omnibus) wallet, that address may not credit your customer, so set a `refund_wallet_address` on the wallet: pass it on creation, or set it later on an existing wallet.
+
+```bash [cURL]
+curl --request PUT \
+  --url https://api.blindpay.com/v1/instances/in_000000000000/customers/re_000000000000/bank-accounts/ba_000000000000/offramp-wallets/ow_000000000000 \
+  --header 'Authorization: Bearer YOUR_API_KEY' \
+  --header 'Content-Type: application/json' \
+  --data '{
+  "refund_wallet_address": "0xDD6a3aD0949396e57C7738ba8FC1A46A5a1C372C"
+}'
+```
+
+The address must be valid on the wallet's network (a Tron address for a `tron` wallet, a Solana address for a `solana` wallet, a `0x` address for EVM networks), otherwise the request fails with `invalid_refund_wallet_address`. Send `"refund_wallet_address": null` to go back to refunding the sending wallet, or omit the field to leave it unchanged.
+
+The address is read when a deposit arrives and stored on that payout's quote, so changing it later does not redirect refunds of payouts already in progress. You can also set it from the dashboard, in the actions menu of each offramp wallet on the bank account.
 
 ### SEPA bank accounts
 
@@ -121,6 +140,7 @@ curl --url https://api.blindpay.com/v1/instances/in_000000000000/customers/re_00
 | `network` | enum | See supported networks above. |
 | `address` | string | The deposit address. |
 | `partner_fee_id` | string or null | The [partner fee](#partner-fee) charged on this wallet's payouts, if any. |
+| `refund_wallet_address` | string or null | Where refunds of this wallet's payouts go. Null means back to the wallet that sent the deposit. |
 | `created_at`, `updated_at` | date-time | |
 
 To list every offramp wallet on a bank account, call `GET /v1/instances/{instance_id}/customers/{customer_id}/bank-accounts/{bank_account_id}/offramp-wallets`. It returns an array, or 404 `offramp_wallets_not_found` when the bank account has none.
