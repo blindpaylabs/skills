@@ -210,7 +210,7 @@ curl --request DELETE \
 
 - `GET /partner-fees` returns every configuration for the instance in a single array. There's no pagination.
 - `GET /partner-fees/{id}`, `POST /partner-fees` and `PUT /partner-fees/{id}` return only `id`, `instance_id`, `name`, `payout_percentage_fee`, `payout_flat_fee`, `payin_percentage_fee`, and `payin_flat_fee`. Starting January 3, 2027, they return `payout_method_fees` and `payin_method_fees` in place of the four single fee fields, and both fee objects always list every method, with `0` for methods that charge nothing. Only the list endpoint also returns `virtual_account_set`, `created_at`, and `updated_at` for each item. List the fees rather than reading the create or single-get response if you need those.
-- `DELETE /partner-fees/{id}` always returns `{"success": true}`, even when `id` doesn't exist, belongs to another instance, or was already deleted. The response doesn't tell you whether a row was actually removed.
+- `DELETE /partner-fees/{id}` returns `{"success": true}` when it deletes the fee. An `id` that doesn't exist, belongs to another instance, or was already deleted returns `404` with `partner_fee_not_found`.
 
 **Note:**
 
