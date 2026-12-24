@@ -62,6 +62,8 @@ The name you upload is not preserved as-is either: BlindPay strips everything ex
 
 `file_url` points at one of several BlindPay-hosted domains, depending on which bucket you uploaded to (you may see `files.blindpay.com` for one bucket and `files-documents.blindpay.com` for another). Don't assume every `file_url` shares the same host: treat it as opaque and pass it back exactly as received to `POST /presign` or to a document field like `document_file`.
 
+A file belongs to the instance that uploaded it. Use its `file_url` only in requests for that same instance. To use the same document in another instance, for example when you move from development to production, upload it again with the `instance_id` of the instance where you will use it.
+
 ## Open an uploaded file
 
 Files are stored in a private bucket, so the `file_url` returned by the upload is not directly downloadable. To open a file, exchange its `file_url` for a presigned URL: a temporary link that grants read access for 1 hour.
