@@ -44,7 +44,7 @@ On development instances every payin completes automatically about 30 seconds af
 
 For `ach`/`wire`, the memo code is shown only when the customer has no enabled virtual account; with one, BlindPay displays dedicated account details instead and ignores the memo code. See [virtual accounts](../virtual-accounts/virtual-accounts.md).
 
-`rtp` is the exception: no virtual account carries an RTP rail, so an `rtp` payin always shows the shared memo-code account, even when the customer has an approved virtual account for `ach`/`wire`.
+`rtp` is the exception: an `rtp` payin quote always shows the shared memo-code account, even when the customer has an approved virtual account for `ach`/`wire`.
 
 `international_swift` payins are only available to receivers with an approved virtual account; there is no memo-code fallback for SWIFT.
 
@@ -221,7 +221,7 @@ The virtual account behind `blindpay_bank_details` is the exact one the deposit 
 
 If the customer has an approved [virtual account](../virtual-accounts/virtual-accounts.md), BlindPay displays their own dedicated account details instead, and `memo_code` is ignored even though the field is still returned. This applies to `ach` and `wire`.
 
-`rtp` is the exception: no virtual account carries an RTP rail, so an `rtp` payin always uses the shared memo-code account, even when the customer has an approved virtual account for `ach`/`wire`. `international_swift` requires an approved virtual account and has no memo-code fallback at all.
+`rtp` is the exception: an `rtp` payin quote always uses the shared memo-code account, even when the customer has an approved virtual account for `ach`/`wire`. `international_swift` requires an approved virtual account and has no memo-code fallback at all.
 
 **Advanced flavor (stablecoin and blockchain mechanics)**
 
