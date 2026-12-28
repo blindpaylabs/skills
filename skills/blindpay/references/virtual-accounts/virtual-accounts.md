@@ -1,10 +1,10 @@
 # Virtual accounts
 
-Issue a virtual account (virtual bank account) that receives USD, EUR or GBP bank transfers and settles automatically to stablecoins like USDC or USDT in your customer's wallet.
+Issue a virtual account (virtual bank account) that receives USD, EUR, GBP, MXN or COP bank transfers and settles automatically to stablecoins like USDC or USDT in your customer's wallet.
 
 Source: https://blindpay.com/docs/virtual-accounts
 
-Your customer gets a real US bank account in their own name, with its own routing and account number. Anyone can send money to it like to any other bank account. Each deposit creates a [payin](../payins/payins.md). BlindPay converts the deposit and sends USDC or USDT (USDB on development instances) to the wallet you linked at creation. You do not build a checkout flow or show payment instructions. The account number is the integration.
+Your customer gets their own bank account details: a US routing and account number, a GB IBAN for EUR and GBP, a Mexican CLABE, or a Colombian Bre-B key. US, Europe and UK accounts are in your customer's own name. Payers send money to them with a normal bank transfer. Each deposit creates a [payin](../payins/payins.md). BlindPay converts the deposit and sends USDC or USDT (USDB on development instances) to the wallet you linked at creation. You do not build a checkout flow or show payment instructions. The account details are the integration.
 
 **Note:**
 
@@ -12,7 +12,7 @@ How BlindPay fees are charged depends on the deposit amount: deposits below $100
 
 ## How it works
 
-Each virtual account belongs to one customer and settles to one blockchain wallet. A customer can hold more than one account. Give the routing and account number to the payer. Track each deposit through the payin it creates.
+Each virtual account belongs to one customer and settles to one blockchain wallet. A customer can hold more than one account. Give the account details to the payer. Track each deposit through the payin it creates.
 
 ### Available account types
 
@@ -181,11 +181,11 @@ The simulators only work on development instances, and only on virtual accounts 
 
 ## Frequently asked questions
 
-**What is a stablecoin virtual account?** A dedicated bank account issued in your customer's name whose incoming bank deposits (ACH, wire, or SWIFT) are automatically converted to stablecoins like USDC or USDT and delivered to a linked wallet.
+**What is a stablecoin virtual account?** A set of bank account details dedicated to one customer, whose incoming bank deposits (ACH, wire, SWIFT, SEPA, Faster Payments, SPEI, or Bre-B) are automatically converted to stablecoins like USDC or USDT and delivered to a linked wallet.
 
 **How do I create a virtual account for USDC?** Create a customer that has completed KYC, link a wallet as the settlement destination, and call the virtual accounts API. See [Create a virtual account](virtual-accounts-create.md) for the full request.
 
-**Can a virtual account receive international payments?** Yes. US virtual accounts accept ACH, wire, and SWIFT transfers from US and foreign senders, depending on the account type.
+**Can a virtual account receive international payments?** Yes. US virtual accounts accept ACH, wire, and SWIFT transfers from US and foreign senders, depending on the account type. Europe and UK accounts receive EUR over SEPA and GBP over Faster Payments.
 
 **How much does a stablecoin virtual account cost?** Deposits generate payins; BlindPay fees on deposits below $100.00 are charged on your monthly invoice, and deposits of $100.00 or more are charged at the time of the transaction.
 
