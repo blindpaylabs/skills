@@ -232,11 +232,13 @@ Once the fiat deposit is confirmed, BlindPay converts it and sends the equivalen
 | Chain | Tokens |
 | --- | --- |
 | Ethereum, Polygon (EVM) | USDC, USDT |
-| Base, Arbitrum (EVM) | USDC |
+| Base, Arbitrum, Tempo, Arc (EVM) | USDC |
 | Stellar | USDC |
 | Solana | USDC, USDT |
 
 BlindPay detects the destination's network from the wallet record itself, so the same `POST /payins/evm` call works for every chain above; you don't select a network explicitly on the payin.
+
+Payins in BRL (`pix` and `ted`) do not deliver to Tempo. A quote for one returns 400 `network_not_supported_for_payment_method`.
 
 **Note:**
 
