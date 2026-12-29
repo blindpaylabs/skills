@@ -26,7 +26,7 @@ Customers from high-risk countries always require Enhanced KYC. Businesses (KYB)
 
 **Note:**
 
-On a rejection, BlindPay returns feedback in `kyc_warnings` or `fraud_warnings`. You cannot update an existing customer's KYC data; create a new customer with corrected information instead.
+On a rejection, BlindPay returns feedback in `kyc_warnings`. You cannot update an existing customer's KYC data; create a new customer with corrected information instead.
 
 ## Test token
 

@@ -92,7 +92,7 @@ The update timeline depends on the KYC type:
 - **KYC Standard**: after ~60 seconds the status typically becomes `approved` or `rejected` automatically. When the compliance team needs to review manually, it stays `verifying` until they decide.
 - **KYC Enhanced and KYB Standard**: always require manual review, so the status stays `verifying` until review completes.
 
-When KYC is rejected, BlindPay returns feedback in the `kyc_warnings` or `fraud_warnings` field explaining what to correct.
+When KYC is rejected, BlindPay returns feedback in the `kyc_warnings` field explaining what to correct.
 
 **Warning:**
 

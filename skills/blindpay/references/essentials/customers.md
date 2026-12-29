@@ -265,7 +265,7 @@ On creation the status is `verifying`. The update timeline depends on the KYC ty
 - **KYC Standard**: after ~60 seconds the status typically becomes `approved` or `rejected` automatically. When our compliance team needs to review manually, it stays `verifying` until they decide.
 - **KYC Enhanced & KYB Standard**: always require manual review, so the status stays `verifying` until review completes.
 
-When KYC is rejected, BlindPay returns feedback in the `kyc_warnings` or `fraud_warnings` field explaining what to correct. To retry after a rejection, create a brand new customer with corrected information — an update to the rejected customer does not run KYC again.
+When KYC is rejected, BlindPay returns feedback in the `kyc_warnings` field explaining what to correct. To retry after a rejection, create a brand new customer with corrected information — an update to the rejected customer does not run KYC again.
 
 #### Conditional approval for Brazilian businesses
 
