@@ -125,6 +125,8 @@ It returns the `acronym` (like `CPF` or `CNPJ`), the full `name` (like `Cadastro
 
 An invalid value returns `400 invalid_cpf_tax_id`, `400 invalid_cpf_or_rg_tax_id`, or `400 invalid_cnpj_tax_id`. The same checks run on both create and update.
 
+Responses return `tax_id` masked (for example `*****586B`). Always create a customer with the full tax ID, for the customer and for each owner: a masked one returns `400 masked_tax_id`. On update, a masked `tax_id` leaves the stored value unchanged.
+
 ### Onboarding profile fields
 
 The API accepts a financial and business profile on create and update. These fields are **optional**, except the Brazil fields listed below. Amounts are integers in USD cents.

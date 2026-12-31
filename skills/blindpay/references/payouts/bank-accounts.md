@@ -455,7 +455,7 @@ Every balance request, successful or not, is recorded in your instance's audit l
 
 **Tax ID**
 
-- `tax_id` is required when the beneficiary's country (same field as above) is one of: AR, BY, BR, CL, CN, CO, CR, EC, GT, HN, JP, KZ, KR, MX, PK, PE, PH, RU, TH, UY. It's the local tax ID for that country (for example, CPF for Brazil, SSN for the US).
+- `tax_id` is required when the beneficiary's country (same field as above) is one of: AR, BY, BR, CL, CN, CO, CR, EC, GT, HN, JP, KZ, KR, MX, PK, PE, PH, RU, TH, UY. It's the local tax ID for that country (for example, CPF for Brazil, SSN for the US). Send it in full: a masked tax ID is only accepted when it matches the customer's own, otherwise the request returns `400 masked_tax_id`.
 
 ## International SWIFT rules
 
