@@ -10,7 +10,7 @@ metadata:
 
 # BlindPay Integration
 
-BlindPay is a global payment API. One integration covers bank rails (ACH, wire, RTP, SWIFT, Pix, SPEI, ACH COP, Transfers 3.0, SEPA) and stablecoins (USDC, USDT) across seven chains. Every payment settles through stablecoins under the hood, and BlindPay is a non-custodial processor: funds stay under the customer's control, and failed transactions are returned to the originating wallet or bank account.
+BlindPay is a global payment API. One integration covers bank rails (ACH, wire, RTP, SWIFT, Pix, PIX Safe, TED, SPEI, ACH COP, Bre-B, Transfers 3.0, SEPA, Faster Payments) and stablecoins (USDC, USDT) across nine chains. Every payment settles through stablecoins under the hood, and BlindPay is a non-custodial processor: funds stay under the customer's control, and failed transactions are returned to the originating wallet or bank account.
 
 The docs come in two flavors and the reference files keep both, marked inline:
 
@@ -110,11 +110,11 @@ Amounts are always integers in minor units: `100000` is $1,000.00.
 
 ## Payment methods
 
-Ten bank transfer rails across the US, Brazil, Mexico, Colombia, Argentina, and Europe, plus international SWIFT. Country, currency, and direction (receive/send) per method, including PSE and SEPA's special cases: [Payment methods](references/kb/payment-methods.md). Settlement speed and cut-off times per rail: [Cut-off times](references/kb/cut-off-times.md).
+Bank transfer rails across the US, Brazil, Mexico, Colombia, Argentina, and Europe, plus international SWIFT. Country, currency, and direction (receive/send) per method, including PSE and SEPA's special cases: [Payment methods](references/kb/payment-methods.md). Settlement speed and cut-off times per rail: [Cut-off times](references/kb/cut-off-times.md).
 
 ## Chains and tokens
 
-Seven chains: Ethereum, Polygon, Base, Arbitrum, Stellar, Solana, Tron (beta). A production instance sends real USDC/USDT on a mainnet network name (`ethereum`, `polygon`, `base`, `arbitrum`, `stellar`, `solana`, `tron`); a development instance sends **USDB** (BlindPay's test token) on the matching testnet — mismatched combinations are rejected. Which tokens exist on which chain, and the testnet network names, are the enums that gate every quote request: [Supported chains](references/kb/supported-chains.md) is the one place that stays current on them.
+Nine chains: Ethereum, Polygon, Base, Arbitrum, Tempo, Arc, Stellar, Solana, Tron (beta). A production instance sends real USDC/USDT on a mainnet network name (`ethereum`, `polygon`, `base`, `arbitrum`, `tempo`, `arc`, `stellar`, `solana`, `tron`); a development instance sends **USDB** (BlindPay's test token) on the matching testnet — mismatched combinations are rejected. Which tokens exist on which chain, and the testnet network names, are the enums that gate every quote request: [Supported chains](references/kb/supported-chains.md) is the one place that stays current on them.
 
 ## Testing on a development instance
 

@@ -1,6 +1,6 @@
 <h1>BlindPay Skills<img src="https://github.com/user-attachments/assets/c42b121d-adf1-467c-88ce-6f5be1efa93c" align="right" width="102"/></h1>
 
-[![chat on Discord](https://img.shields.io/discord/856971667393609759.svg?logo=discord)](https://discord.gg/2DFKYaxjpp)
+[Chat on Discord](https://discord.gg/x7ap6Gkbe9)
 [![twitter](https://img.shields.io/twitter/follow/blindpay?style=social)](https://twitter.com/intent/follow?screen_name=blindpay)
 
 The official [Agent Skills](https://agentskills.io) for [BlindPay](https://blindpay.com) - Stablecoin API for global payments.
@@ -12,7 +12,7 @@ These skills provide AI assistants (Cursor, Claude Code, Codex, etc.) with domai
 - Understand payout flows (money out to a bank account, on any supported rail)
 - Understand payin flows (money in from a bank account, delivered as stablecoin)
 - Create and manage customers with the right KYC/KYB level, and handle RFIs and limit increases
-- Add bank accounts for every payment method (ACH, wire, RTP, SWIFT, Pix, SPEI, ACH COP, Transfers 3.0, SEPA)
+- Add bank accounts for every payment method (ACH, wire, RTP, SWIFT, Pix, PIX Safe, TED, SPEI, ACH COP, Bre-B, Transfers 3.0, SEPA, Faster Payments)
 - Generate quotes and authorize funds per network (ERC-20 approve, Stellar XDR, Solana delegation)
 - Set up virtual accounts, managed wallets, blockchain wallets and offramp wallets
 - Move stablecoins with transfer quotes and transfers
