@@ -24,7 +24,7 @@ You also need:
 
 1. A [customer](../essentials/customers.md) with `kyc_status: "approved"` and a [bank account](bank-accounts.md) (`ba_...`)
 2. [An RPC provider URL for Base Sepolia](https://chainlist.org/?search=base&testnets=true)
-3. [A wallet funded with testnet ether](https://www.alchemy.com/faucets/base-sepolia) to pay gas
+3. [A wallet funded with testnet ether](https://faucet.quicknode.com/base/sepolia) to pay gas
 4. [The private key, or any way to instantiate the wallet with ethers.js](https://docs.ethers.org/v6/api/wallet/#BaseWallet_new)
 
 **Note:**

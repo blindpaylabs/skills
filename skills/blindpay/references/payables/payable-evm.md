@@ -27,7 +27,7 @@ You also need:
 1. A [customer](../essentials/customers.md) with `kyc_status: "approved"`. There is no bank account to register: the bill names its own beneficiary
 2. A real boleto linha digitável or PIX copia e cola code to pay
 3. [An RPC provider URL for Base Sepolia](https://chainlist.org/?search=base&testnets=true)
-4. [A wallet funded with testnet ether](https://www.alchemy.com/faucets/base-sepolia) to pay gas
+4. [A wallet funded with testnet ether](https://faucet.quicknode.com/base/sepolia) to pay gas
 5. [The private key, or any way to instantiate the wallet with ethers.js](https://docs.ethers.org/v6/api/wallet/#BaseWallet_new)
 
 ### Register the payable
